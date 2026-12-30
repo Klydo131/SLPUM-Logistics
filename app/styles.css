@@ -97,6 +97,8 @@ summary { cursor: pointer; color: var(--count-ink); font-weight: 600; min-height
 .was { display: block; font-weight: 400; } .hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } td input[type=checkbox] { width: 1.35rem; height: 1.35rem; min-height: 0; accent-color: var(--count); display: block; }
 .why { max-width: 40rem; } .sum th, .sum td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0; } .tick strong { margin-right: .3rem; }
 
+.foot { padding: 1.25rem; text-align: center; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); }
+
 /* Slides: sized by their own width, so the same slide is right in a list, on a projector and on a phone. */
 .slides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(30rem, 100%), 1fr)); gap: 1.25rem; margin: 1.25rem 0; }
 .slide { container-type: inline-size; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; aspect-ratio: 16 / 9; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; }
@@ -108,7 +110,7 @@ summary { cursor: pointer; color: var(--count-ink); font-weight: 600; min-height
 @container (width < 32rem) { .slide-body { grid-template-columns: 1fr; align-content: center; } .draw .chart { max-height: 48cqw; } }
 
 /* Presenting: one slide at a time. Only opacity and transform move, because a graphics chip draws those without layout. */
-.presenting { overflow: hidden; } .presenting .top, .presenting .demo, .presenting .said { display: none; } .presenting main { width: 100%; padding: 0; }
+.presenting { overflow: hidden; } .presenting .top, .presenting .demo, .presenting .said, .presenting .foot { display: none; } .presenting main { width: 100%; padding: 0; }
 .presenting #show { position: fixed; inset: 0; z-index: 5; background: var(--paper); }
 .presenting .slide { position: absolute; inset: 0; margin: auto; width: min(100vw, 100dvh * 16 / 9); border: 0; border-radius: 0; opacity: 0; visibility: hidden; transform: translate3d(3%, 0, 0); transition: opacity .42s cubic-bezier(.2, .7, .2, 1), transform .42s cubic-bezier(.2, .7, .2, 1), visibility 0s .42s; }
 .presenting .slide.past { transform: translate3d(-3%, 0, 0); } .presenting .slide.now { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
@@ -119,8 +121,8 @@ summary { cursor: pointer; color: var(--count-ink); font-weight: 600; min-height
 
 @media (width < 44rem) { .slides .slide { aspect-ratio: auto; } .slides .slide-body { padding-block: 1rem; } .me summary { max-width: calc(100vw - 15rem); } #full { display: none !important; } #bar output { white-space: nowrap; } .figure { grid-template-columns: 1fr; } .top nav { order: 3; } .hero-in, .split { grid-template-columns: 1fr; } .side { display: none; } .hero .southern { max-width: 26rem; margin: 0 auto; } .southern text { font-size: 27px; }
   /* With an account, the menu is a bar at the thumb. */
-  .top .tabs { position: fixed; z-index: 4; inset: auto 0 0; margin: 0; padding: .3rem .25rem calc(.3rem + env(safe-area-inset-bottom)); flex-wrap: nowrap; justify-content: space-around; gap: 0; background: #0f3150; border-top: 1px solid #ffffff2e; } .top .tabs a { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: .1rem; min-height: 52px; padding: 0; font-size: .7rem; } .top .tabs a[href='/presentations'] span { font-size: 0; } .top .tabs a[href='/presentations'] span::after { content: 'Slides'; font-size: .7rem; } .top .tabs svg { display: block; width: 1.45rem; height: 1.45rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .top .tabs a[aria-current] { color: var(--gold); box-shadow: none; } .presenting .tabs { display: none; } main { padding-bottom: 8rem; }
+  .top .tabs { position: fixed; z-index: 4; inset: auto 0 0; margin: 0; padding: .3rem .25rem calc(.3rem + env(safe-area-inset-bottom)); flex-wrap: nowrap; justify-content: space-around; gap: 0; background: #0f3150; border-top: 1px solid #ffffff2e; } .top .tabs a { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: .1rem; min-height: 52px; padding: 0; font-size: .7rem; } .top .tabs a[href='/presentations'] span { font-size: 0; } .top .tabs a[href='/presentations'] span::after { content: 'Slides'; font-size: .7rem; } .top .tabs svg { display: block; width: 1.45rem; height: 1.45rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .top .tabs a[aria-current] { color: var(--gold); box-shadow: none; } .presenting .tabs { display: none; } .top:has(.tabs) ~ .foot { padding-bottom: 6.5rem; }
   .top .me { margin-left: auto; } .fields li { grid-template-columns: 1fr; gap: .4rem; } .top nav:not(.tabs) a { padding: 0 .6rem; } .chart text { font-size: 21px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
-@media print { .top, .demo, .tools, .publish, #bar, .row { display: none; } .slide { break-inside: avoid; } }
+@media print { .top, .foot, .demo, .tools, .publish, #bar, .row { display: none; } .slide { break-inside: avoid; } }
 @media (forced-colors: active) { .bar, .fill { fill: CanvasText; } .need { fill: Highlight; } }

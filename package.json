@@ -2,7 +2,9 @@
   "name": "slpum-logistics",
   "version": "0.2.0",
   "private": true,
-  "license": "MIT",
+  "description": "Reports from the local church to the mission and the union: gather, check, approve, present.",
+  "repository": "github:Klydo131/SLPUM-Logistics",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "engines": {
     "node": ">=22 <25"

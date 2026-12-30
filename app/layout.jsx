@@ -7,7 +7,7 @@ import { Nav, Said } from './components/Top.jsx';
 import { ROLES, Wrong, atLeast } from '../lib/rules.mjs';
 import { demo, me } from '../lib/session.js';
 
-export const metadata = { title: 'SLPUM Logistics', icons: { icon: '/icon.svg' }, robots: { index: false } };
+export const metadata = { icons: { icon: '/icon.svg' }, robots: { index: false } };
 export const viewport = { colorScheme: 'light dark', themeColor: '#0f3150' };
 
 export default async function Layout({ children }) {
@@ -28,5 +28,6 @@ export default async function Layout({ children }) {
       {user && <details className="me"><summary>{user.name}</summary><div><p><strong>{ROLES[user.role].name}</strong><br />{user.place}</p><Link href="/account">Your account</Link><Link href="/privacy">Privacy</Link><form action={signOut}><button className="plain">Sign out</button></form></div></details>}
     </header>
     {closed ? <main id="main" className="narrow"><h1>{closed}</h1></main> : <><Said />{children}</>}
+    <footer className="foot">Free software under the AGPL-3.0. <a href={process.env.SOURCE_URL ?? 'https://github.com/Klydo131/SLPUM-Logistics'}>Source code</a></footer>
   </body></html>;
 }

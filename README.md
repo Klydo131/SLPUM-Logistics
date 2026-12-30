@@ -26,6 +26,8 @@ npm run demo
 
 Open http://localhost:4880, choose **Sign in** and press one of the four accounts. The practice copy brings its own PostgreSQL inside the program, so there is no database to install. Everything in it is made up, and it starts over every hour.
 
+![The first page](docs/images/front.png)
+
 ## The four accounts
 
 | Account | What it does |
@@ -77,6 +79,7 @@ Any PostgreSQL works, and any host for Next.js. Nothing in the code belongs to S
 | `DEMO` | `1` opens the practice copy, also while building. It does nothing when `DATABASE_URL` is set, so practice accounts never open real data. |
 | `PRIVACY_CONTACT` | Whom to ask about privacy, shown on the privacy page. |
 | `HOSTING` | Which companies keep the data, such as `Vercel and Supabase`, shown on the privacy page. |
+| `SOURCE_URL` | Where the source code of your version is. Without it: this repository. |
 | `DATABASE_CONNECTIONS` | Connections for each copy of the program. Without it: 1, which suits Vercel. On one server of your own, use 10. |
 
 The places come from [places.json](places.json): the union and its five missions and conference. Change it before the setup if you are someone else.
@@ -95,6 +98,10 @@ DATABASE_URL="the session pooler address" ORIGIN="https://your-address" npm run 
 
 ## For developers
 
-[Next.js](https://nextjs.org), React and PostgreSQL, in plain JavaScript. Start with [how it is built](docs/for-developers.md). See also [what SLPUM needs](docs/needs.md), [the plan](docs/plan.md), [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md).
+[Next.js](https://nextjs.org), React and PostgreSQL, in plain JavaScript. Start with [how it is built](docs/for-developers.md). See also [what SLPUM needs](docs/needs.md), [the plan](docs/plan.md), [CONTRIBUTING](CONTRIBUTING.md) [SECURITY](SECURITY.md) and the [code of conduct](CODE_OF_CONDUCT.md).
 
-MIT licensed. Notices for the PowerPoint library are in [THIRD_PARTY.txt](THIRD_PARTY.txt), and for the fonts in `public/`. The map is made with [Natural Earth](https://www.naturalearthdata.com), which is in the public domain. The Church’s logo is not used, because only its official entities may use it.
+## License
+
+Copyright (C) 2026 Klydo131. Free software under the [GNU Affero General Public License, version 3](LICENSE). You may use, study, change and share it. If you change it and let people use it over a network, you have to offer them your changed source code under the same license: set `SOURCE_URL` to where it is, and the link on every page follows.
+
+Parts from others keep their own licenses, listed in [THIRD_PARTY.txt](THIRD_PARTY.txt). The map is made with [Natural Earth](https://www.naturalearthdata.com), which is in the public domain. The Church’s logo is not used, because only its official entities may use it.

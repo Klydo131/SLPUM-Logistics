@@ -1,5 +1,7 @@
 # Contributing
 
+What you send is shared under the same license as the project, the AGPL-3.0.
+
 Ideas, corrections and copies for your own church are welcome.
 
 - **Never put real figures, names or places of worship in an issue, a test or a picture.** Use the practice copy.
