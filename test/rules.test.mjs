@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as rules from '../rules.mjs';
+import * as rules from '../lib/rules.mjs';
 
 const { hideSmall, publicDeck, buildDeck, headline, mayGrant, mayManage, refuses, sumUp, targets, questions, fieldsOf, valuesOf, noteOf, line, periodOf, csv } = rules;
 const list = [[1, 'Union', 'union', null], [2, 'East Mission', 'mission', 1], [3, 'West Conference', 'conference', 1], [4, 'Church A', 'church', 2], [5, 'Church B', 'church', 2], [6, 'Church C', 'church', 3]];
@@ -105,7 +105,7 @@ test('a table can never hold a formula', () => {
   assert.equal(csv(orgs, form, '2026 Q3', [{ org_id: 4, at: '2026-10-08T00:00:00Z', values: { chairs_folding: 7 } }]), '\ufeffPeriod,Organization,Level,Parent,Status,Reported,"Chairs, folding"\r\n2026 Q3,Church A,Church,East Mission,Approved,2026-10-08,7');
 });
 test('nothing in the repository looks like a real person’s contact details', () => {
-  for (const file of ['demo.mjs', 'places.json', 'README.md', 'docs/plan.md', 'docs/needs.md', 'docs/privacy.md']) {
+  for (const file of ['lib/demo.mjs', 'places.json', 'README.md', 'docs/plan.md', 'docs/needs.md', 'docs/privacy.md']) {
     const text = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
     assert.doesNotMatch(text, /[\w.+-]+@[\w-]+\.(com|org|ph)\b|(\+63|\b09)\d{2}[ -]?\d{3}/, file);
   }

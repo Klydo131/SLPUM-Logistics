@@ -1,14 +1,26 @@
 {
   "name": "slpum-logistics",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=22.24.0" },
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
-    "start": "node start.mjs",
-    "demo": "node demo.mjs",
-    "backup": "node backup.mjs",
-    "test": "node --test"
+    "demo": "node tools/demo.mjs",
+    "dev": "next dev -p 4880",
+    "build": "next build",
+    "start": "next start",
+    "setup": "node tools/setup.mjs",
+    "test": "node --test",
+    "check": "node tools/web.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "next": "16.5.3",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }

@@ -11,14 +11,17 @@ This is a description by developers. It is not legal advice.
 | Accounts: a name to show, a username, place, role, a scrambled password | To know who may do what | An Admin erases it |
 | Who sent, checked, corrected and approved | To follow a figure back | Kept. After erasing, it says “Removed account” |
 
-No email addresses, phone numbers, locations or trackers, and nothing goes to another company.
+No email addresses, phone numbers, locations or trackers. Vercel runs the app and Supabase keeps the database, so both companies process what is in the table above, and see the address a visitor connects from. The practice copy keeps nothing.
 
 ## How it keeps to that
 
 - A list that asks for a name, birthday, address, phone or ID number is refused.
 - A note that holds something like a phone number, an email address or an ID number is refused. **It cannot notice a name.** People have to know not to write one.
-- Permission is checked where the data is, not only on the page.
-- Passwords are kept with scrypt. A copy of the data file signs nobody in.
+- Permission is checked where the data is, not only on the page. A browser cannot reach the database at all.
+- Passwords are kept with scrypt. A copy of the database signs nobody in.
+
+- Figures that someone takes into Open Knots stay in that browser until they are cleared there, also after signing out. On a shared computer that matters.
+- The second list of a check holds names of places and amounts. Numbers that look like a phone or an ID are refused, but **it cannot notice the name of a person**.
 
 ## What the public sees
 
@@ -34,5 +37,6 @@ The Data Privacy Act of 2012 (Republic Act 10173) treats religious affiliation a
 
 1. Name a data protection officer, and set `PRIVACY_CONTACT`.
 2. Ask that officer or a lawyer whether it has to register with the National Privacy Commission, and on what ground it keeps the accounts.
-3. Write down who may use the server, how long reports are kept, and where backups go. Keep the disk and the backups encrypted: the app does not encrypt its file.
-4. Plan for a leak. NPC Circular 16-03 gives 72 hours to report certain ones.
+3. Decide whether data may be kept outside the Philippines. Supabase has Singapore, not Manila. Agree on data processing terms with both companies: the organization stays responsible for what they do with it.
+4. Write down who may open the Vercel and Supabase accounts, how long reports are kept, and where backups go. Both accounts need a second step when signing in.
+5. Plan for a leak. NPC Circular 16-03 gives 72 hours to report certain ones.

@@ -1,0 +1,13 @@
+import { Main } from '../components/parts.jsx';
+
+export default function Page() {
+  const contact = process.env.PRIVACY_CONTACT;
+  return <Main title="Privacy"><section className="read"><h1>Privacy</h1><p>This app is for totals: how many, never who. It is not a place for member records. Those stay in the church’s own membership system.</p>
+    <h2>What is kept about you</h2><p>If you have an account: the name you show, a username, your place and role, a scrambled form of your password, and what you did with reports. No email address, phone number or location. If you only read public presentations, the app itself keeps nothing about you.</p>
+    <p>One cookie keeps you signed in, for 12 hours at most. There are no trackers.</p>
+    <h2>Where it is kept</h2><p>The app and its database run on the computers of hosting companies that the organization chose. Like any web host, they see the address you connect from. {process.env.HOSTING ? 'They are: ' + process.env.HOSTING + '.' : 'The organization has not written down here which companies they are.'}</p>
+    <h2>What the public can see</h2><p>Only presentations that an Admin published. They never hold notes, names of accounts or amounts of money. Counts of 1 to 4 people are hidden.</p>
+    <h2>Open Knots on your device</h2><p>When you design slides in Open Knots, the figures you take there are kept in that browser until you clear them there. On a shared computer, use its Clear button before you leave.</p>
+    <h2>Your rights</h2><p>Under the Data Privacy Act of 2012 you can ask to see, correct or erase what is kept about you. An Admin can erase an account. Your reports stay, without your name.</p>
+    <p>{contact ? 'Questions about privacy: ' + contact : 'The organization that runs this app has not written down whom to ask yet. Ask the Admin of your church or mission.'}</p></section></Main>;
+}

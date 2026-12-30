@@ -2,8 +2,9 @@
 
 Public repository: no real names, figures or client messages in files or commits.
 
-- `docs/for-developers.md` is the map. Rules live in `rules.mjs`, and `store.mjs` enforces them.
-- Before finishing: `npm test`, then `tools/journey.mjs` and `tools/smooth.mjs` against `npm run demo`. Say what was not checked.
+- `docs/for-developers.md` is the map. Rules live in `lib/rules.mjs`, and `lib/store.mjs` enforces them.
+- Before finishing: `npm test`, then `npm run check`, `tools/journey.mjs` and `tools/smooth.mjs` against the built practice copy. Say what was not checked.
+- `public/studio.html` and `lib/knots-tables.mjs` come from Open Knots. Change them there, then run `tools/knots.mjs`.
 - Security or privacy rule changed: break it on purpose and see a test fail.
 
 ## The way of working the owner chose

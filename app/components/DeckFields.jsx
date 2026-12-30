@@ -1,0 +1,3 @@
+export const DeckFields = ({ form, deck, place, places }) => <><label>Title<input name="title" defaultValue={deck?.title ?? form.title} maxLength={80} required /></label>
+  <fieldset><legend>Figures to show, one on each slide</legend>{form.fields.map(f => <label className="tick" key={f.key}><input type="checkbox" name="fields" value={f.key} defaultChecked={!deck || deck.fields.includes(f.key)} /> {f.label}{f.kind === 'money' && <small>never public</small>}</label>)}</fieldset>
+  <label className="tick"><input type="checkbox" name="places" defaultChecked={places} /> Show each part of {place} by name</label><p className="quiet">Leave this off if churches are listed with their equipment and it will be public: such a list also tells a thief where to go.</p></>;

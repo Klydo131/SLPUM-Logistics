@@ -4,3 +4,6 @@ backups/
 *.sqlite*
 .env
 .DS_Store
+.next/
+.env*
+.vercel/

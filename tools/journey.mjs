@@ -7,7 +7,7 @@ const AT = process.env.AT ?? 'http://localhost:4880', out = process.argv[2], pas
 const browser = await chromium.launch(), errors = [];
 async function enter(username, options = {}) {
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce', ...options })).newPage();
-  page.on('pageerror', e => errors.push(String(e))); page.on('console', m => m.type() === 'error' && errors.push(page.url() + ' ' + m.text()));
+  page.on('pageerror', e => errors.push(page.url() + ' ' + e)); page.on('console', m => m.type() === 'error' && errors.push(page.url() + ' ' + m.text()));
   page.see = async name => { const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(over <= 0, name + ' is ' + over + ' pixels too wide'); if (out) await page.screenshot({ path: out + '/' + name + '.png', fullPage: !name.startsWith('show') }); };
   await page.goto(AT + '/'); if (!username) return page;
   await page.goto(AT + '/signin'); await page.fill('form.stack [name=username]', username); await page.fill('form.stack [name=password]', password); await page.click('form.stack button'); await page.waitForURL(AT + '/');
@@ -22,17 +22,27 @@ await Promise.all([
     const s = await enter('shepherd'); await s.see('shepherd-home'); await s.goto(g.url()); await s.see('shepherd-check'); await s.click('text=The figures are right'); await s.waitForSelector('text=An Admin approves it next');
     const a = await enter('admin2'); await a.goto(g.url()); await a.click('button:text-is("Approve")'); await a.waitForSelector('text=The figures count now');
     await a.click('.crumb a'); await a.see('request');
-    await a.click('text=Make a presentation'); await a.fill('[name=title]', 'Browser test'); await a.click('text=Make it'); await a.waitForSelector('text=Only people with an account'); await a.see('presentation');
+    await a.click('a:text-is("Make a presentation")'); await a.fill('[name=title]', 'Browser test'); await a.click('text=Make it'); await a.waitForSelector('text=Only people with an account'); await a.see('presentation');
     const [file] = await Promise.all([a.waitForEvent('download'), a.click('#powerpoint')]); await file.saveAs((out ?? '/tmp') + '/deck.pptx');
     await a.click('text=See what the public would see'); await a.click('text=Make this public'); await a.waitForSelector('text=This presentation is public now');
-    const link = await a.getAttribute('.publish a', 'href'), p = await enter(null); await p.goto(AT + link); await p.keyboard.press('ArrowRight'); await p.see('show-public');
+    const link = await a.getAttribute('.publish a', 'href'), p = await enter(null); await p.goto(AT + link); await p.waitForSelector('html.presenting', { state: 'attached' }); await p.keyboard.press('ArrowRight'); await p.see('show-public');
     assert.equal(await p.textContent('#where'), '2 of 8'); await p.keyboard.press('End'); assert.ok(await p.isDisabled('#next'));
   })(),
+  // Many reports from one file, with a row that is not clear, and the second list of a check.
+  (async () => { const h = await enter('admin'); await h.goto(AT + '/requests/1'); await h.click('text=Ask the same for another period'); await h.fill('[name=period]', '2024 Q1'); await h.fill('[name=due]', '2030-01-10'); await h.click('text=Send this request'); await h.waitForSelector('text=The request is out');
+    await h.click('text=Fill in many from one file'); await h.waitForSelector('text=Download the empty list');
+    const csv = 'Period,Organization,Membership,Baptisms\n2024 Q1,Harbor Church,120,4\n2024 Q1,Pier Church,"1,080",\n2024 Q1,Cedar,70,1\n2024 Q1,Palm Church,many,1\n2023 Q4,Coral Church,5,5\n';
+    await h.setInputFiles('[type=file]', { name: 'reports.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) }); await h.waitForSelector('text=2 reports are ready'); await h.waitForSelector('text=Is it Cedar Church?'); await h.see('import');
+    await h.click('text=Send 2 for checking'); await h.waitForSelector('text=All of them are sent');
+    await h.goto(AT + '/requests/5'); await h.click('text=Check another list'); await h.fill('[name=title]', 'Counted at the port'); await h.fill('textarea', 'Place\tPacks\nCoral Church\t10\nPalm Church\t20'); await h.waitForSelector('text=2 rows'); await h.see('check-new'); await h.click('button:text-is("Check the two lists")'); await h.waitForSelector('text=Why the totals differ');
+    await h.check('td input >> nth=0'); await h.check('[value=accept]'); await h.fill('[name=why]', 'Counted before the second truck'); await h.click('text=Keep this decision'); await h.waitForSelector('text=Your decision is kept'); await h.waitForSelector('text=Accepted by'); await h.see('check'); })(),
+  // The approved figures arrive in Open Knots.
+  (async () => { const s = await enter('shepherd'); await s.goto(AT + '/requests/5'); await s.click('text=Design slides in Open Knots'); await s.waitForURL('**/studio.html'); await s.waitForFunction(() => [...document.querySelectorAll('main input')].some(i => i.value === 'Lighthouse Church')); assert.equal(await s.evaluate(() => sessionStorage.length), 0); if (out) await s.screenshot({ path: out + '/knots.png' }); await s.click('a:text-is("SLPUM Logistics")'); await s.waitForURL(AT + '/'); })(),
   (async () => { const h = await enter('admin'); await h.see('high-home'); for (const path of ['/people', '/places', '/log', '/requests', '/requests/new', '/requests/new?from=event', '/presentations', '/account']) { await h.goto(AT + path); await h.see('high' + path.replace(/\W+/g, '-')); }
     await h.goto(AT + '/people'); await h.click('text=Add someone'); await h.fill('[name=name]', 'Clerk of Cedar Church'); await h.fill('[name=username]', 'cedar'); await h.click('text=Add and make a sign-in link');
     const link = await h.inputValue('.given input'), n = await enter(null); await n.goto(link); await n.see('join'); await n.fill('[type=password]', 'four words for me'); await n.click('text=Start'); await n.waitForSelector('text=Clerk of Cedar Church'); })(),
   (async () => { const v = await enter(null); await v.see('front'); await v.goto(AT + '/privacy'); await v.see('privacy'); await v.goto(AT + '/signin'); await v.see('signin'); })(),
-  (async () => { const v = await enter(null, { ...phone, colorScheme: 'dark' }); await v.see('phone-dark-front'); await v.click('.cards a'); await v.waitForSelector('#bar'); await v.click('#next'); await v.see('show-phone-dark'); })(),
+  (async () => { const v = await enter(null, { ...phone, colorScheme: 'dark' }); await v.see('phone-dark-front'); await v.click('.cards a'); await v.waitForSelector('html.presenting', { state: 'attached' }); await v.click('#next'); await v.see('show-phone-dark'); })(),
   (async () => { const h = await enter('admin', { ...phone, colorScheme: 'dark' }); for (const path of ['/', '/people', '/requests', '/requests/5?figure=food_packs', '/presentations/1', '/requests/new?from=relief']) { await h.goto(AT + path); await h.see('phone-dark' + path.replace(/\W+/g, '-')); } })(),
 ]);
 assert.deepEqual(errors, []);
