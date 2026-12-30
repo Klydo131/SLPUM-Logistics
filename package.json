@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22 <25"
   },
   "scripts": {
     "demo": "node tools/demo.mjs",
