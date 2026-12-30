@@ -63,7 +63,7 @@ Every account belongs to one place and reaches that place and everything inside 
 
 Any PostgreSQL works, and any host for Next.js. Nothing in the code belongs to Supabase or to Vercel, so moving later means a new address and a copy of the database.
 
-1. **Supabase:** make a project of its own, near its users, such as Singapore. Do not share it with another app.
+1. **Supabase:** make a project of its own, near its users, such as Singapore. Do not share it with another app. Set the region in `vercel.json` to match: `icn1` is Seoul, `sin1` is Singapore.
 2. In Supabase, press **Connect**. Copy the **Session pooler** address for the setup, and the **Transaction pooler** address for Vercel. Put your database password in both.
 3. On your computer, make the tables and the first account. This prints a link to become the first High Admin:
 

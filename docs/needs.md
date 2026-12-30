@@ -44,5 +44,5 @@ No public document says how SLPUM moves its reports, equipment or relief goods t
 3. Which of the four lists would you use first, and what is missing in it?
 4. Who may decide that a figure becomes public?
 5. Who is the data protection officer?
-6. May the data be kept at Vercel and Supabase, in Singapore, and who looks after those two accounts?
+6. May the data be kept at Vercel and Supabase, in Seoul, South Korea, and who looks after those two accounts?
 7. Should the app speak Filipino too?
