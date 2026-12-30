@@ -5,15 +5,31 @@ import { connect, inMemory, migrations } from '../lib/db.mjs';
 import { PASSWORD, fill } from '../lib/demo.mjs';
 import { openStore } from '../lib/store.mjs';
 
-let now = Date.now(), db, s, made, org;
+let now = Date.now(), db, owner, s, made, org;
+const real = process.env.TEST_DATABASE_URL;
+// Some checks are about the owner of the database. Inside this program there is one connection, so it changes hats.
+const asOwner = async work => {
+  if (real) return work(owner);
+  await owner.exec('reset role');
+  try { return await work(owner); } finally { await owner.exec('set role slpum_app'); }
+};
 before(async () => {
-  db = process.env.TEST_DATABASE_URL ? await connect(process.env.TEST_DATABASE_URL) : await inMemory();
-  await db.exec('drop schema if exists slpum cascade');
-  for (const sql of migrations()) await db.exec(sql);
+  owner = real ? await connect(real) : await inMemory();
+  await owner.exec('drop schema if exists slpum cascade');
+  for (const sql of migrations()) await owner.exec(sql);
+  // The store is used through the app's own login, as it is for real, so a right that it lacks shows up here.
+  if (real) {
+    await owner.exec("alter role slpum_app with login password 'only for tests'");
+    const address = new URL(real); address.username = 'slpum_app'; address.password = 'only for tests';
+    db = await connect(address.href);
+  } else { db = owner; await db.exec('set role slpum_app'); }
   s = openStore(db, () => now); made = await fill(s);
   const orgs = [...(await s.orgs()).values()]; org = name => orgs.find(o => o.name === name).id;
 });
-after(() => db.close());
+after(async () => {
+  if (real) { await db.close(); await owner.exec('alter role slpum_app with nologin password null'); }
+  await owner.close();
+});
 const no = (work, pattern) => assert.rejects(work, error => { assert.match(error.message, pattern); return true; });
 const inn = async name => s.user(await s.signIn(name, PASSWORD));
 
@@ -133,11 +149,20 @@ test('removing an account erases who it was and keeps the reports', async () => 
   assert.doesNotMatch(JSON.stringify(await s.log(made.high)), /"gatherer"|Clerk of Harbor/);
   assert.ok((await s.history((await s.report(made.high, made.storm, org('Harbor Church'))).id)).some(x => x.who === 'Removed account'));
 });
-test('history and the log cannot be changed', async () => { for (const sql of ["UPDATE slpum.history SET why = ''", 'DELETE FROM slpum.history', "UPDATE slpum.log SET what = ''", 'DELETE FROM slpum.log', 'TRUNCATE slpum.log']) await no(db.query(sql, []), /never changed/); });
-test('nothing but the app’s own server can read a table', async () => {
-  const open = await db.query("select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'slpum' and c.relkind = 'r' and not c.relrowsecurity", []);
-  assert.deepEqual(open, []);
-  await db.exec('drop role if exists slpum_stranger; create role slpum_stranger');
-  await no(db.together(async ask => { await ask('set local role slpum_stranger', []); return ask('select * from slpum.users', []); }), /permission denied/);
-  await db.exec('drop role slpum_stranger');
+test('every check above ran as the app’s own login', async () => assert.equal((await db.query('select current_user as who', []))[0].who, 'slpum_app'));
+test('history and the log cannot be changed, not by the app and not by the owner', async () => {
+  for (const sql of ["UPDATE slpum.history SET why = ''", 'DELETE FROM slpum.log']) await no(db.query(sql, []), /permission denied/);
+  await asOwner(async o => { for (const sql of ["UPDATE slpum.history SET why = ''", 'DELETE FROM slpum.history', "UPDATE slpum.log SET what = ''", 'DELETE FROM slpum.log', 'TRUNCATE slpum.log']) await no(o.query(sql, []), /never changed/); });
 });
+test('the app’s login reaches nothing beside its own tables', async () => {
+  await asOwner(o => o.exec('drop table if exists public.neighbor; create table public.neighbor (secret text)'));
+  await no(db.query('select * from public.neighbor', []), /permission denied/);
+  await asOwner(o => o.exec('drop table public.neighbor'));
+});
+test('nothing but the app’s own server can read a table', () => asOwner(async o => {
+  const open = await o.query("select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'slpum' and c.relkind = 'r' and not c.relrowsecurity", []);
+  assert.deepEqual(open, []);
+  await o.exec('drop role if exists slpum_stranger; create role slpum_stranger');
+  await no(o.together(async ask => { await ask('set local role slpum_stranger', []); return ask('select * from slpum.users', []); }), /permission denied/);
+  await o.exec('drop role slpum_stranger');
+}));

@@ -4,7 +4,7 @@ Found a hole? Please report it in private, with **Report a vulnerability** on th
 
 ## What is in place
 
-Permission checks beside the data, an exact match of place and role, a second person for every approval, scrypt passwords, sessions of 12 hours kept as digests, sign-in links that work once, a limit on guesses, forms accepted only from our own pages, a strict content security policy, a database that browsers cannot reach, an encrypted connection that checks whom it talks to, and a history that the database refuses to change.
+Permission checks beside the data, an exact match of place and role, a second person for every approval, scrypt passwords, sessions of 12 hours kept as digests, sign-in links that work once, a limit on guesses, forms accepted only from our own pages, a strict content security policy, a database that browsers cannot reach, a login for the app that reaches its own tables only, an encrypted connection that checks whom it talks to, and a history that the database refuses to change.
 
 ## What is not
 

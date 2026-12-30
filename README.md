@@ -71,7 +71,15 @@ Any PostgreSQL works, and any host for Next.js. Nothing in the code belongs to S
    DATABASE_URL="the session pooler address" ORIGIN="https://your-address" npm run setup
    ```
 
-4. **Vercel:** import this repository. Under **Settings, Environment Variables**, set `DATABASE_URL` to the transaction pooler address. Deploy, and open the link.
+4. In Supabase's **SQL Editor**, give the app's own login a long password of letters and numbers:
+
+   ```sql
+   alter role slpum_app with login password 'your-long-password';
+   ```
+
+   This login reaches SLPUM's tables and nothing else. The owner's password stays with you.
+
+5. **Vercel:** import this repository. Under **Settings, Environment Variables**, set `DATABASE_URL` to the transaction pooler address, with `slpum_app` in place of `postgres` at the start of the user name, and the password from step 4. Deploy, and open the link.
 
 | Setting | Meaning |
 | --- | --- |

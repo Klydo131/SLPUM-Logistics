@@ -15,7 +15,7 @@
 ## Why it is so
 
 - **Our own accounts, not Supabase Auth.** Supabase Auth wants an email address or a phone number for each person. We do not want to hold those, and with our own accounts the app can move to any host.
-- **The browser never talks to the database.** The tables are in a schema of their own, closed to the public, with row level security on and no policy. Only the app’s server reads them.
+- **The browser never talks to the database.** The tables are in a schema of their own, closed to the public, with row level security on and no policy. Only the app’s server reads them, with a login of its own (`slpum_app`) that reaches nothing else and cannot change history. The store tests run as that login.
 - **One change at a time.** A lock in PostgreSQL puts all changes in a row. That is simple and right for hundreds of churches. See the `shortcut:` note in `store.mjs`.
 - **Every form works before its script has loaded**, which matters on a slow phone.
 - **Pages open at once, without a fade.** A fade dropped to 30 frames a second on a slow processor. Only slides move, and only with `opacity` and `transform`.
