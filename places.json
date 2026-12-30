@@ -1,0 +1,11 @@
+{
+  "name": "Southern Luzon Philippine Union Mission",
+  "level": "union",
+  "parts": [
+    { "name": "Cavite Mission", "level": "mission" },
+    { "name": "Mindoro Island Mission", "level": "mission" },
+    { "name": "Palawan Mission", "level": "mission" },
+    { "name": "South-Central Luzon Conference", "level": "conference" },
+    { "name": "Southern Luzon Mission", "level": "mission" }
+  ]
+}
