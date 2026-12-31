@@ -1,6 +1,6 @@
 # Plan: goods on the way, then talk beside reports
 
-Written on 31 December 2026. A plan only: nothing here is built. The reasons are in [the research](research-communication.md).
+Written on 31 December 2026. **Part 1 is built. Part 2 is not.** The reasons are in [the research](research-communication.md).
 
 Both can be built and tried in the practice copy, without a real database.
 
@@ -26,8 +26,10 @@ planned  ->  sent  ->  received
 | A move is arranged by a Shepherd or higher **whose place holds both ends**: the mission between its churches, the union between missions. | A church never sees the reports of another church. This keeps it so. |
 | Each end sees this one move and the name of the other place. Nothing else of that place. | It needs to know where the goods go, and no more. |
 | Whoever marked it sent cannot mark it received. | The same rule as for reports: nobody checks their own count. |
+| Whoever counted cannot explain the difference either. | A loss is not explained away by the one who counted it. |
+| The other end is shown as a place, and not as a person. | Who works in another church is not ours to tell. |
 | Sent and received counts are never changed afterwards. A mistake is explained beside them. | The trail stays whole. |
-| Things only. Never money, and no names of drivers. | The app holds no data about single people. |
+| Only things that a request asks “how many are needed” of. Never money, seats or spaces, and no names of drivers. | The app holds no data about single people. |
 | Never public. | A list of goods and places tells a thief where to go. |
 | A move does not change an approved report. The page shows “12 on the way” beside “30 short”. | A report says what was counted on that day. |
 | Planned and sent goods are taken off what a place can still share. | Nobody promises the same chairs twice. |
@@ -35,7 +37,7 @@ planned  ->  sent  ->  received
 ### The data
 
 - `moves`: from, to, the request it began from, state, version, who arranged it and when.
-- `move_items`: the move, the thing, planned, sent, received.
+- The counts stand in the move itself: for each thing planned, sent, received.
 - `move_steps`: what happened, by whom, when and why. Only ever added to, like `history`.
 
 ### Where it shows
@@ -56,6 +58,8 @@ planned  ->  sent  ->  received
 Vehicles and routes, stock lists of a warehouse, expiry dates, scanning codes, and goods that come from outside the church.
 
 ## Part 2: talk beside a report
+
+The owner decided: for team members only, never public. How rooms for teams and talk between two people could follow is in [private talk](research-private-talk.md).
 
 ### What people do
 
@@ -101,4 +105,4 @@ An open page looks for news every 20 seconds, and stops when the page is hidden.
 1. The mission arranges moves between its churches, and the union between missions. Or may two churches agree by themselves?
 2. One person at each end is enough to say sent and received.
 3. Keeping talk for one year is right.
-4. Everyone with an account is an adult.
+4. Everyone with an account is an adult. **Confirmed by the owner.**

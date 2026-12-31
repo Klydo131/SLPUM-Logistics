@@ -104,6 +104,35 @@ test('a decision about a difference stands only for the amounts that were seen',
   await no(s.saveCheck(made.shepherd, made.storm, { key: 'blankets', title: 'List', items: [['Juan 0917 123 4567', 1]] }), /phone number/);
 });
 
+test('goods are followed from the plan to an explained difference', async () => {
+  const { shepherd: p, admin: a, high: h, storm } = made, [pier, light, mangrove, cedar, harbor] = ['Pier Church', 'Lighthouse Church', 'Mangrove Church', 'Cedar Church', 'Harbor Church'].map(org), bare = { version: 1 };
+  const blankets = async id => (await s.goods(p, storm)).at.get(id).blankets, had = await blankets(mangrove), id = await s.arrange(p, storm, { from: mangrove, to: harbor, blankets: '3' });
+  assert.equal((await blankets(mangrove)).left, had.left - 3);
+  const clerk = await s.move(made.gatherer, id);
+  assert.deepEqual([clerk.from, clerk.steps.map(x => x.who)], ['Mangrove Church', ['Example Coast Mission']]);
+  await no(s.moveOn(made.gatherer, id, 'send', { ...bare, blankets: 3 }), /cannot do/);
+  await no(s.moveOn(a, id, 'send', { ...bare, blankets: 0 }), /Nothing leaves/); await no(s.moveOn(a, id, 'send', bare), /write how many/);
+  await s.moveOn(a, id, 'send', { ...bare, blankets: 3 });
+  await no(s.moveOn(p, id, 'cancel', { version: 2, why: 'Late' }), /moved on/); await no(s.moveOn(a, id, 'receive', { version: 2, blankets: 3 }), /You counted/);
+  await no(s.moveOn(made.gatherer, id, 'receive', { version: 1, blankets: 3 }), /Someone changed/);
+  await s.moveOn(made.gatherer, id, 'receive', { version: 2, blankets: 2 });
+  assert.equal((await s.move(p, id)).state, 'differs');
+  await no(s.moveOn(made.gatherer, id, 'settle', { version: 3, why: 'Wet' }), /cannot do/); await no(s.moveOn(p, id, 'settle', { version: 3, why: '' }), /Write a reason/); await no(s.moveOn(p, id, 'settle', { version: 3, why: 'Call 0917 123 4567' }), /phone number/);
+  await s.moveOn(p, id, 'settle', { version: 3, why: 'One was wet and left behind' });
+  const done = await s.move(p, id);
+  assert.deepEqual([done.state, done.items.blankets, done.steps.map(x => x.step)], ['settled', { planned: 3, sent: 3, received: 2 }, ['arrange', 'send', 'receive', 'settle']]);
+  assert.ok(!(await s.moves(made.gatherer)).some(m => m.id === made.moves[0])); await no(s.move(made.gatherer, made.moves[0]), /does not exist/);
+  // Nobody arranges for a place outside their own, with more than there is, or without a report.
+  for (const [user, form, words] of [[p, { from: light, to: cedar, blankets: 1 }, /cannot do/], [made.gatherer, { from: light, to: pier, blankets: 1 }, /cannot do/], [p, { from: pier, to: pier, blankets: 1 }, /two different/], [p, { from: light, to: pier, blankets: 99999 }, /left to give/], [p, { from: light, to: pier }, /at least one/], [p, { from: light, to: pier, shelter_spaces: 1 }, /at least one/]]) await no(s.arrange(user, storm, form), words);
+  await no(s.arrange(p, storm, { from: pier, to: light, blankets: 1 }), /not approved/);
+  await s.arrange(h, storm, { from: light, to: cedar, blankets: 1 });
+});
+test('two people cannot promise the same goods at the same moment', async () => {
+  const { left } = (await s.goods(made.admin, made.storm)).at.get(org('Coral Church')).food_packs, ask = to => s.arrange(made.admin, made.storm, { from: org('Coral Church'), to: org(to), food_packs: left });
+  assert.ok(left > 0);
+  assert.deepEqual((await Promise.allSettled([ask('Palm Church'), ask('Lagoon Church')])).map(x => x.status).sort(), ['fulfilled', 'rejected']);
+});
+
 test('the public sees a frozen copy, without notes, accounts or small counts', async () => {
   const row = await s.deck(made.admin, made.growth), first = await s.shared(row.token);
   assert.doesNotMatch(row.snapshot, /note|author|Clerk|"value":[1-4][,}]/);
@@ -151,8 +180,8 @@ test('removing an account erases who it was and keeps the reports', async () => 
 });
 test('every check above ran as the app’s own login', async () => assert.equal((await db.query('select current_user as who', []))[0].who, 'slpum_app'));
 test('history and the log cannot be changed, not by the app and not by the owner', async () => {
-  for (const sql of ["UPDATE slpum.history SET why = ''", 'DELETE FROM slpum.log']) await no(db.query(sql, []), /permission denied/);
-  await asOwner(async o => { for (const sql of ["UPDATE slpum.history SET why = ''", 'DELETE FROM slpum.history', "UPDATE slpum.log SET what = ''", 'DELETE FROM slpum.log', 'TRUNCATE slpum.log']) await no(o.query(sql, []), /never changed/); });
+  for (const sql of ["UPDATE slpum.history SET why = ''", 'DELETE FROM slpum.log', "UPDATE slpum.move_steps SET why = ''", 'DELETE FROM slpum.moves']) await no(db.query(sql, []), /permission denied/);
+  await asOwner(async o => { for (const sql of ["UPDATE slpum.history SET why = ''", 'DELETE FROM slpum.history', "UPDATE slpum.log SET what = ''", 'DELETE FROM slpum.log', 'TRUNCATE slpum.log', 'DELETE FROM slpum.move_steps']) await no(o.query(sql, []), /never changed/); });
 });
 test('the app’s login reaches nothing beside its own tables', async () => {
   await asOwner(o => o.exec('drop table if exists public.neighbor; create table public.neighbor (secret text)'));

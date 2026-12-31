@@ -60,6 +60,11 @@ export async function autosave(id, org, f) {
 }
 export async function sendMany(id, rows) { return asMember(async (s, user) => { await s.sendMany(user, id, rows); return '/requests/' + Number(id) + '?said=many'; }); }
 
+export async function arrange(id, _, f) { return asMember(async (s, user) => '/moves/' + await s.arrange(user, id, Object.fromEntries(f)) + '?said=arranged'); }
+export async function moveOn(id, _, f) {
+  return asMember(async (s, user) => { const { step, ...form } = Object.fromEntries(f); await s.moveOn(user, id, step, form); return '/moves/' + Number(id) + '?said=' + ({ send: 'sent', receive: 'counted' }[step] ?? 'explained'); });
+}
+
 export async function saveCheck(id, _, f) {
   return asMember(async (s, user) => {
     let items; try { items = JSON.parse(f.get('items')); } catch { throw new Wrong('Open or paste the second list first.'); }

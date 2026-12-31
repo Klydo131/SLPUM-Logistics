@@ -19,7 +19,7 @@ export default async function Layout({ children }) {
     else if (['3F000', '42P01'].includes(error.code)) closed = 'The database is empty. The person who runs this app has to run the setup first.';
     else { console.error(error); closed = 'The database does not answer. Try again in a minute.'; }
   }
-  const links = user ? [['/', 'Home'], ['/requests', 'Reports'], ['/presentations', 'Presentations'], ...(atLeast(user, 'admin') ? [['/people', 'People']] : []), ...(atLeast(user, 'high') ? [['/places', 'Places'], ['/log', 'Activity']] : [])] : [['/privacy', 'Privacy'], ['/signin', 'Sign in']];
+  const links = user ? [['/', 'Home'], ['/requests', 'Reports'], ['/moves', 'Goods'], ['/presentations', 'Presentations'], ...(atLeast(user, 'admin') ? [['/people', 'People']] : []), ...(atLeast(user, 'high') ? [['/places', 'Places'], ['/log', 'Activity']] : [])] : [['/privacy', 'Privacy'], ['/signin', 'Sign in']];
   return <html lang="en"><body>
     <a className="skip" href="#main">Skip to the page</a>
     {demo && <p className="demo">Practice copy: all made up, shared by everyone, new every hour. Never type real data.</p>}

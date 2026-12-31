@@ -3,6 +3,7 @@
 | Place | What is there |
 | --- | --- |
 | `lib/rules.mjs` | Every rule: who may do what, the steps of a report, the sums, what the public may see. Plain functions. **Start here.** |
+| `lib/goods.mjs` | Goods on the way: who may count, what is left to give, and the first idea of what goes where. |
 | `lib/beam.mjs` | Looking at a file, and checking two lists. Plain functions, after Open Beam. |
 | `lib/store.mjs` | Accounts, reports and every change, in SQL. Each one asks `rules.mjs` first. |
 | `lib/db.mjs` | The way to PostgreSQL: a real server, or the one inside the practice copy ([PGlite](https://pglite.dev)). |

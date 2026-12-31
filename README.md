@@ -4,7 +4,7 @@ One road for every report, from the local church to the mission or conference to
 
 It is made for the needs of the Southern Luzon Philippine Union Mission, and it is open source, so any developer or any church can learn from it and make their own.
 
-> **Version 0.2, for a first trial.** It is not an official product of the Seventh-day Adventist Church, does not use its logo, and does not replace ACMS. No lawyer and no outside security expert has looked at it yet. Read [Privacy](docs/privacy.md) before you put real figures in.
+> **Version 0.3, for a first trial.** It is not an official product of the Seventh-day Adventist Church, does not use its logo, and does not replace ACMS. No lawyer and no outside security expert has looked at it yet. Read [Privacy](docs/privacy.md) before you put real figures in.
 
 ![A request with its approved figures](docs/images/request.png)
 
@@ -46,6 +46,7 @@ Every account belongs to one place and reaches that place and everything inside 
 - **What is ready and what is short.** For things, a list can also ask how many are needed. The page then shows who is short and who can share.
 - **Questions before a yes.** It points out blanks, sudden jumps, and two reports that are exactly the same.
 - **Check two lists.** Lay what a warehouse gave out beside what the churches say they have. See what is missing and why the totals differ, and write down what you decided.
+- **Goods on the way.** A Shepherd sees who is short and who can share, and arranges it. One church counts what leaves, the other what arrives, and a difference stays open until someone explains it. With a sheet to print and sign.
 - **Honest totals.** Only approved reports count. A total says from how many places it comes, and a blank is never read as zero.
 - **Slides that make themselves.** Present in the browser with a clicker, or download a PowerPoint file with charts you can edit.
 - **A public copy you see first.** Notes, account names and money are never in it, and counts of 1 to 4 people are hidden.
@@ -106,7 +107,7 @@ DATABASE_URL="the session pooler address" ORIGIN="https://your-address" npm run 
 
 ## For developers
 
-[Next.js](https://nextjs.org), React and PostgreSQL, in plain JavaScript. Start with [how it is built](docs/for-developers.md). See also [what SLPUM needs](docs/needs.md), [research on communication](docs/research-communication.md), [the plan](docs/plan.md), [CONTRIBUTING](CONTRIBUTING.md) [SECURITY](SECURITY.md) and the [code of conduct](CODE_OF_CONDUCT.md).
+[Next.js](https://nextjs.org), React and PostgreSQL, in plain JavaScript. Start with [how it is built](docs/for-developers.md). See also [what SLPUM needs](docs/needs.md), [research on communication](docs/research-communication.md) and on [private talk](docs/research-private-talk.md), [the plan](docs/plan.md), [CONTRIBUTING](CONTRIBUTING.md) [SECURITY](SECURITY.md) and the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 

@@ -9,6 +9,7 @@ This is a description by developers. It is not legal advice.
 | Totals of each church | The reports | Kept |
 | Notes, 500 characters at most | To explain a figure | Kept, never public |
 | Accounts: a name to show, a username, place, role, a scrambled password | To know who may do what | An Admin erases it |
+| Goods on the way: from where, to where, how many, and which account counted | To find what was lost | Kept, never public. The other place sees the place and not the account |
 | Who sent, checked, corrected and approved | To follow a figure back | Kept. After erasing, it says “Removed account” |
 
 No email addresses, phone numbers, locations or trackers. Vercel runs the app and Supabase keeps the database, so both companies process what is in the table above, and see the address a visitor connects from. The practice copy keeps nothing.
