@@ -31,12 +31,25 @@ assert.equal((await get('/requests')).headers.get('cache-control'), 'no-store');
 // Another site cannot act for a signed-in person, and without a script the forms still work.
 for (const origin of ['https://evil.example', 'null']) assert.equal((await send('/account', 'admin2', { name: 'Taken over' }, { origin })).status, 403);
 assert.doesNotMatch(await (await get('/account', 'admin2')).text(), /Taken over/);
+// An address that only looks like a file is checked like any page.
+for (const path of ['/join/x.woff2', '/signin/x.woff2', '/iconXsvg']) {
+  assert.equal((await fetch(AT + path, { method: 'POST', headers: { origin: 'https://evil.example', 'next-action': '00' } })).status, 403, path);
+  assert.ok((await get(path)).headers.get('content-security-policy'), path);
+}
+// Over https a sign-in counts only under the name that other sites on the domain cannot set.
+assert.equal((await fetch(AT + '/account', { redirect: 'manual', headers: { cookie: 'session=practice-admin2', 'x-forwarded-proto': 'https' } })).status, 307);
+assert.equal((await fetch(AT + '/account', { redirect: 'manual', headers: { cookie: '__Host-session=practice-admin2', 'x-forwarded-proto': 'https' } })).status, 200);
 const bad = await send('/signin', undefined, { username: 'admin', password: 'wrong' });
 assert.equal(bad.headers.get('set-cookie'), null); assert.match(await bad.text(), /not right/);
 const good = await send('/signin', undefined, { username: 'shepherd', password: PASSWORD });
 assert.equal(good.status, 303); assert.match(good.headers.get('set-cookie'), /^session=practice-shepherd; Path=\/;.*HttpOnly; SameSite=lax/i);
 const safe = await send('/signin', undefined, { username: 'shepherd', password: PASSWORD }, { 'x-forwarded-proto': 'https' });
 assert.match(safe.headers.get('set-cookie'), /^__Host-session=[^;]+; Path=\/;.*Secure; HttpOnly/i);
+// Tries are counted by network address too, so one address cannot lock a name for the others.
+const from = async ip => (await send('/signin', undefined, { username: 'nobody.' + run, password: 'wrong' }, { 'x-real-ip': ip })).text();
+const run = Date.now();
+for (let i = 0; i < 10; i++) await from('192.0.2.1');
+assert.match(await from('192.0.2.1'), /Too many tries/); assert.match(await from('192.0.2.2'), /not right/);
 // What people type stays text.
 await send('/account', 'admin2', { name: 'A <script>alert(1)</script>' });
 assert.doesNotMatch(await (await get('/account', 'admin2')).text(), /<script>alert/);

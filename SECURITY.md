@@ -11,7 +11,8 @@ Permission checks beside the data, an exact match of place and role, a second pe
 - The second step is a code that a person types. A false page that looks like ours could ask for it and use it at once. Passkeys would stop that. They are tied to the web address, so they have to wait until the final address is chosen.
 - Gatherers and Shepherds may leave the second step off. People shows who has none.
 - An Admin can give someone a new sign-in link, which also takes the second step away. So whoever asks for one has to be known, by voice or in person.
-- Guesses are counted for each username, so someone can lock a username for 15 minutes. People who are signed in stay in.
+- Guesses are counted: 10 for a username from one network address, 50 for a username from everywhere, and 100 from one address. So several addresses together can still lock a username for 15 minutes. People who are signed in stay in.
+- The host writes the network address (Vercel does). If you run the app elsewhere, put it behind a proxy that writes `x-real-ip` itself.
 - The app does not encrypt single figures. Backups you make have to be kept locked.
 - Whoever holds the Vercel or Supabase account, or `DATABASE_URL`, can read and change everything. The history protects against people in the app, not against them.
 - Open Knots runs on the same address as the app. Its policy lets it send nothing anywhere, but a mistake in it would count here too.

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as rules from '../lib/rules.mjs';
 
-const { hideSmall, publicDeck, buildDeck, headline, mayGrant, mayManage, refuses, sumUp, targets, questions, fieldsOf, valuesOf, noteOf, line, periodOf, csv } = rules;
+const { hideSmall, publicDeck, buildDeck, headline, mayGrant, mayManage, refuses, sumUp, targets, questions, fieldsOf, valuesOf, noteOf, line, periodOf, csv, cell } = rules;
 const list = [[1, 'Union', 'union', null], [2, 'East Mission', 'mission', 1], [3, 'West Conference', 'conference', 1], [4, 'Church A', 'church', 2], [5, 'Church B', 'church', 2], [6, 'Church C', 'church', 3]];
 const orgs = new Map(list.map(([id, name, level, parent_id]) => [id, { id, name, level, parent_id, closed: 0 }]));
 const who = (id, role, org_id) => ({ id, role, org_id });
@@ -109,4 +109,11 @@ test('nothing in the repository looks like a real person’s contact details', (
     const text = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
     assert.doesNotMatch(text, /[\w.+-]+@[\w-]+\.(com|org|ph)\b|(\+63|\b09)\d{2}[ -]?\d{3}/, file);
   }
+});
+
+test('a zero byte is dropped, and a CSV cell never splits into a new one', () => {
+  assert.equal(line('Pier\0 Church', 'The name'), 'Pier Church');
+  assert.equal(noteOf('all\0 counted'), 'all counted');
+  for (const v of ['A;=1+1', 'A\t=1+1', 'A,=1+1', 'A\r=1+1']) assert.equal(cell(v), '"' + v + '"');
+  assert.equal(cell('Harbor Church'), 'Harbor Church');
 });

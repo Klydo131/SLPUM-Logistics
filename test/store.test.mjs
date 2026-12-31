@@ -295,3 +295,41 @@ test('nothing but the app’s own server can read a table', () => asOwner(async 
   await no(o.together(async ask => { await ask('set local role slpum_stranger', []); return ask('select * from slpum.users', []); }), /permission denied/);
   await o.exec('drop role slpum_stranger');
 }));
+
+// An account of its own, which no other test has touched.
+const fresh = async username => {
+  const high = await s.user(await s.signIn('admin', PASSWORD));
+  await s.join((await s.addPerson(high, { username, name: 'Test Person', role: 'gatherer', org: org('Harbor Church') })).link, PASSWORD);
+};
+test('a stranger who guesses does not lock the owner out', async () => {
+  now += 16 * 60e3;
+  await fresh('owner.one');
+  const guess = from => s.signIn('owner.one', 'x', { from });
+  for (let i = 0; i < 10; i++) await no(guess('192.0.2.1'), /not right/);
+  await no(guess('192.0.2.1'), /Too many tries/);
+  assert.ok(await s.signIn('owner.one', PASSWORD, { from: '192.0.2.2' }), 'the owner still gets in from another network');
+  await no(s.signIn('owner.one', PASSWORD, { from: '192.0.2.1' }), /Too many tries/);
+  now += 16 * 60e3;
+  for (let i = 0; i < 100; i++) await s.signIn('someone' + i, 'x', { from: '192.0.2.3' }).catch(() => {});
+  await no(s.signIn('owner.one', PASSWORD, { from: '192.0.2.3' }), /from this network/);
+  now += 16 * 60e3;
+});
+test('a username with a look-alike letter is nobody', async () => {
+  await no(s.signIn('adm\u0130n', PASSWORD), /not right/);
+});
+test('what a stranger types as a username cannot reach the count of wrong codes', async () => {
+  now += 25 * 3600e3;
+  const id = (await db.query("SELECT id FROM slpum.users WHERE username = 'shepherd'", []))[0].id;
+  await no(s.signIn('code ' + id, 'x'), /not right/);
+  const { n } = (await db.query("SELECT count(*)::int AS n FROM slpum.tries WHERE key = encode(sha256(convert_to($1, 'UTF8')), 'hex')", ['code ' + id]))[0];
+  assert.equal(n, 0);
+  now += 25 * 3600e3;
+});
+test('names hold no phone number or email address, and a zero byte is no crash', async () => {
+  await fresh('owner.two');
+  const me = await inn('owner.two');
+  await no(s.rename(me, 'Ana 0917 123 4567'), /phone number/);
+  await no(s.rename(me, 'Ana ana@example.org'), /email/);
+  await s.rename(me, 'Practice\0 Gatherer');
+  assert.equal((await inn('owner.two')).name, 'Practice Gatherer');
+});

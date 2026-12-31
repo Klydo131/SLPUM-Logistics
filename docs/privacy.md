@@ -15,7 +15,7 @@ This is a description by developers. It is not legal advice.
 | Messages beside a report, goods or a shared page: the words, which account wrote them, and how far each account has read | To ask and answer where the figure is | One year after the report was due, or after the page was sent. Then nobody can read them, and they leave the database when anyone writes the next one. Words taken back or removed go at once. A backup of the host can hold them longer |
 | Who sent, checked, corrected and approved | To follow a figure back | Kept. After erasing, it says “Removed account” |
 
-No email addresses, phone numbers, locations or trackers. Vercel runs the app and Supabase keeps the database, so both companies process what is in the table above, and see the address a visitor connects from. The practice copy keeps nothing.
+When someone signs in, tries are counted by username and network address for 15 minutes, in scrambled form, to stop password guessing. No email addresses, phone numbers, locations or trackers. Vercel runs the app and Supabase keeps the database, so both companies process what is in the table above, and see the address a visitor connects from. The practice copy keeps nothing.
 
 ## How it keeps to that
 

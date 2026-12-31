@@ -16,4 +16,5 @@ export function proxy(request) {
   return response;
 }
 // studio.html is Open Knots and brings its own, stricter policy.
-export const config = { matcher: ['/((?!_next/static|studio.html|powerpoint.js|icon.svg|.*\\.woff2$).*)'] };
+// Each file is named exactly, so no page address can slip past.
+export const config = { matcher: ['/((?!_next/static/|(?:studio\\.html|powerpoint\\.js|icon\\.svg|land\\.svg|bricolage-grotesque\\.woff2|instrument-sans\\.woff2)$).*)'] };
