@@ -24,7 +24,7 @@ The rule behind it: a place reaches itself and everything inside it, never sidew
 
 ## Done in 0.3
 
-Goods on the way: who is short, who can share, counted when it leaves and when it arrives.
+Goods on the way: who is short, who can share, counted when it leaves and when it arrives. Shared pages: made from a pasted table and words, and sent from place to place ([why](research-simple.md)).
 
 ## Done in 0.2
 

@@ -8,7 +8,7 @@ import { Form } from './forms.jsx';
 
 let library;
 const office = () => library ??= new Promise((done, fail) => { document.head.append(Object.assign(document.createElement('script'), { src: '/powerpoint.js', onload: done, onerror: () => { library = null; fail(new Error('A part of the app did not load. Check the connection and try again.')); } })); });
-async function readTable(file) {
+export async function readTable(file) {
   const { headingRow, makeTable, parseDelimited, readWorkbook } = await import('../../lib/knots-tables.mjs');
   if (file.size > 5e6) throw new Error('A file can be 5 MB at most.');
   if (/\.xlsx$/i.test(file.name)) { await office(); return (await readWorkbook(await file.arrayBuffer()))[0]; }

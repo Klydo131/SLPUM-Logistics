@@ -65,6 +65,15 @@ export async function moveOn(id, _, f) {
   return asMember(async (s, user) => { const { step, ...form } = Object.fromEntries(f); await s.moveOn(user, id, step, form); return '/moves/' + Number(id) + '?said=' + ({ send: 'sent', receive: 'counted' }[step] ?? 'explained'); });
 }
 
+export async function share(_, f) {
+  return asMember(async (s, user) => {
+    let parts; try { parts = JSON.parse(f.get('parts')); } catch { throw new Wrong('The page could not be read. Open it again.'); }
+    return '/shared/' + await s.share(user, { title: f.get('title'), parts, to: f.getAll('to'), sure: f.has('sure') }) + '?said=shared';
+  });
+}
+export async function seeShare(id) { return asMember(async (s, user) => { await s.seeShare(user, id); }); }
+export async function takeBack(id) { return asMember(async (s, user) => { await s.takeBack(user, id); return '/shared?said=taken'; }); }
+
 export async function saveCheck(id, _, f) {
   return asMember(async (s, user) => {
     let items; try { items = JSON.parse(f.get('items')); } catch { throw new Wrong('Open or paste the second list first.'); }

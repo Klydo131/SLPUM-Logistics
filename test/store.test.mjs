@@ -133,6 +133,26 @@ test('two people cannot promise the same goods at the same moment', async () => 
   assert.deepEqual((await Promise.allSettled([ask('Palm Church'), ask('Lagoon Church')])).map(x => x.status).sort(), ['fulfilled', 'rejected']);
 });
 
+test('a shared page is read by those who got it, and by nobody else', async () => {
+  const { gatherer: g, shepherd: p, admin: a, high: h, page, up } = made, words = [{ kind: 'words', text: 'Only for the mission' }];
+  assert.ok((await s.shares(g)).some(x => x.id === page && x.fresh)); await s.seeShare(g, page); await s.seeShare(g, page); assert.ok(!(await s.shares(g)).some(x => x.fresh));
+  assert.deepEqual((await s.readShare(p, page)).to.filter(o => o.seen).map(o => o.name), ['Harbor Church']);
+  assert.ok((await s.readShare(g, page)).to.every(o => !('seen' in o)));
+  for (const user of [a, h]) { await no(s.readShare(user, up), /does not exist/); await no(s.seeShare(user, up), /does not exist/); await no(s.takeBack(user, up), /does not exist/); assert.ok(!(await s.shares(user)).some(x => x.id === up)); }
+  await no(s.takeBack(p, up), /cannot do/); assert.ok(!(await s.readShare(p, up)).mayTake);
+  const send = more => s.share(g, { title: 'A page', parts: words, to: [org('Example Coast Mission')], sure: true, ...more });
+  await no(send({ to: [org('Pier Church')] }), /cannot do/); await no(send({ to: [] }), /who gets/); await no(send({ sure: false }), /tick/); await no(send({ title: 'Call 0917 123 4567' }), /phone number/);
+  const id = await send(); await s.takeBack(g, id);
+  assert.deepEqual((await db.query('SELECT title, parts, taken FROM slpum.shares WHERE id = $1', [id]))[0], { title: 'Taken back', parts: [], taken: true });
+  for (let i = 0; i < 18; i++) await send(); await no(send(), /20 pages/);
+  now += 366 * 864e5; try { await no(s.readShare(p, up), /does not exist/); await send(); assert.equal((await db.query('SELECT count(*)::int AS n FROM slpum.shares', []))[0].n, 1); } finally { now -= 366 * 864e5; }
+});
+test('the totals for a page name no church and hold no money', async () => {
+  const { admin: a, high: h, shepherd: p } = made, id = await s.ask(a, { title: 'Repairs', level: 'church', fields: [['Chairs', 'things'], ['Repair cost', 'money']], period: '2026', due: '2027-01-01' }), values = { chairs: 7, repair_cost: 900 };
+  for (const [i, [user, step]] of [[p, 'submit'], [a, 'validate'], [h, 'approve']].entries()) await s.act(user, id, org('Pier Church'), step, { version: i, ...values });
+  assert.deepEqual(await s.totals(p, id), { title: 'Repairs', period: '2026', expected: 4, counted: 1, rows: [['Chairs', 7]] });
+});
+
 test('the public sees a frozen copy, without notes, accounts or small counts', async () => {
   const row = await s.deck(made.admin, made.growth), first = await s.shared(row.token);
   assert.doesNotMatch(row.snapshot, /note|author|Clerk|"value":[1-4][,}]/);

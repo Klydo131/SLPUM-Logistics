@@ -19,13 +19,13 @@ export default async function Layout({ children }) {
     else if (['3F000', '42P01'].includes(error.code)) closed = 'The database is empty. The person who runs this app has to run the setup first.';
     else { console.error(error); closed = 'The database does not answer. Try again in a minute.'; }
   }
-  const links = user ? [['/', 'Home'], ['/requests', 'Reports'], ['/moves', 'Goods'], ['/presentations', 'Presentations'], ...(atLeast(user, 'admin') ? [['/people', 'People']] : []), ...(atLeast(user, 'high') ? [['/places', 'Places'], ['/log', 'Activity']] : [])] : [['/privacy', 'Privacy'], ['/signin', 'Sign in']];
+  const links = user ? [['/', 'Home'], ['/requests', 'Reports'], ['/moves', 'Goods'], ['/shared', 'Shared'], ['/presentations', 'Presentations'], ...(atLeast(user, 'admin') ? [['/people', 'People']] : []), ...(atLeast(user, 'high') ? [['/places', 'Places']] : [])] : [['/privacy', 'Privacy'], ['/signin', 'Sign in']];
   return <html lang="en"><body>
     <a className="skip" href="#main">Skip to the page</a>
     {demo && <p className="demo">Practice copy: all made up, shared by everyone, new every hour. Never type real data.</p>}
     <header className="top sea"><Link className="brand" href="/"><Mark /><span>SLPUM Logistics</span></Link>
       <Nav links={closed ? [] : links} />
-      {user && <details className="me"><summary>{user.name}</summary><div><p><strong>{ROLES[user.role].name}</strong><br />{user.place}</p><Link href="/account">Your account</Link><Link href="/privacy">Privacy</Link><form action={signOut}><button className="plain">Sign out</button></form></div></details>}
+      {user && <details className="me"><summary>{user.name}</summary><div><p><strong>{ROLES[user.role].name}</strong><br />{user.place}</p><Link href="/account">Your account</Link>{atLeast(user, 'high') && <Link href="/log">Activity</Link>}<Link href="/privacy">Privacy</Link><form action={signOut}><button className="plain">Sign out</button></form></div></details>}
     </header>
     {closed ? <main id="main" className="narrow"><h1>{closed}</h1></main> : <><Said />{children}</>}
     <footer className="foot">Free software under the AGPL-3.0. <a href={process.env.SOURCE_URL ?? 'https://github.com/Klydo131/SLPUM-Logistics'}>Source code</a></footer>

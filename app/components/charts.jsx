@@ -23,15 +23,16 @@ export function Bars({ rows, most = 8, label }) {
 }
 
 // The same figure over the last periods. A pale column means that not every report was in.
+const whenOf = p => p.name ?? periodName(p.period);
 export function Over({ trend, label }) {
   const max = top(trend.map(p => p.value ?? 0)), slot = 110, high = 170, wide = trend.length * slot;
-  return <><svg className="chart over" viewBox={`0 0 ${wide} ${high + 66}`} role="img" aria-label={label + ': ' + trend.map(p => periodName(p.period) + ' ' + (p.hidden ? 'hidden' : p.value ?? 'no report') + (p.full ? '' : ', not every report is in')).join(', ')}>
+  return <><svg className="chart over" viewBox={`0 0 ${wide} ${high + 66}`} role="img" aria-label={label + ': ' + trend.map(p => whenOf(p) + ' ' + (p.hidden ? 'hidden' : p.value ?? 'no report') + (p.full ? '' : ', not every report is in')).join(', ')}>
     {trend.map((p, i) => {
       const x = i * slot + slot / 2, t = p.value ? Math.max(4, p.value / max * high) : 0, y = high + 26 - t;
-      return <g key={p.period}><title>{periodName(p.period) + ': ' + (p.hidden ? 'hidden' : p.value === null ? 'no report' : say(p.value))}</title>
+      return <g key={whenOf(p)}><title>{whenOf(p) + ': ' + (p.hidden ? 'hidden' : p.value === null ? 'no report' : say(p.value))}</title>
         {t > 0 && <path className={p.full ? 'bar' : 'bar part'} d={`M${x - 12} ${high + 26}v${4 - t}a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v${t - 4}z`} />}
         <text className={p.value === null ? 'quiet' : 'value'} x={x} y={y - 9} textAnchor="middle">{p.hidden ? 'Hidden' : p.value === null ? 'None' : say(p.value)}</text>
-        <text className="name" x={x} y={high + 50} textAnchor="middle">{shortPeriod(p.period)}</text></g>;
+        <text className="name" x={x} y={high + 50} textAnchor="middle">{p.name ? cut(p.name, 12) : shortPeriod(p.period)}</text></g>;
     })}
     <rect className="track" x="0" y={high + 26} width={wide} height="1" />
   </svg>{trend.some(p => !p.full) && <p className="key">Pale: not every report was in.</p>}</>;
