@@ -8,7 +8,7 @@ It holds parts of other works. Each keeps its own license, printed below or besi
 - The Supabase root certificate in certs/ is a public certificate of Supabase Inc.
 - .agents/skills (instructions for coding agents, from github.com/supabase/agent-skills): MIT
 
-Packages that npm installs, such as Next.js, React and pg (MIT) and PGlite (Apache-2.0 and the PostgreSQL License), bring their own license files.
+Packages that npm installs, such as Next.js, React, pg and uqr (MIT) and PGlite (Apache-2.0 and the PostgreSQL License), bring their own license files.
 
 ==== Open Knots and Open Beam ====
 

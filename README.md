@@ -47,6 +47,7 @@ Every account belongs to one place and reaches that place and everything inside 
 - **Questions before a yes.** It points out blanks, sudden jumps, and two reports that are exactly the same.
 - **Check two lists.** Lay what a warehouse gave out beside what the churches say they have. See what is missing and why the totals differ, and write down what you decided.
 - **Shared pages.** Paste a table from Excel or type it, choose how it looks, add words, and send it to your mission or your churches. They get a sentence and a picture, and can make their own from it.
+- **A second step when signing in.** Admins always use an authenticator app, and everyone may. Backup codes help when a phone is lost.
 - **Goods on the way.** A Shepherd sees who is short and who can share, and arranges it. One church counts what leaves, the other what arrives, and a difference stays open until someone explains it. With a sheet to print and sign.
 - **Honest totals.** Only approved reports count. A total says from how many places it comes, and a blank is never read as zero.
 - **Slides that make themselves.** Present in the browser with a clicker, or download a PowerPoint file with charts you can edit.

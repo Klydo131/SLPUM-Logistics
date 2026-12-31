@@ -14,7 +14,7 @@ const all = (as, status, paths) => Promise.all(paths.map(async path => assert.eq
 
 await Promise.all([
   all('shepherd', 404, ['/requests/99/table.csv', '/requests/99/empty.csv']),
-  all(undefined, 307, ['/requests', '/requests/5', '/requests/5/table.csv', '/requests/5/import', '/checks/1', '/people', '/presentations/1', '/presentations/1/show', '/account', '/log', '/moves', '/moves/1', '/moves/new?request=5', '/shared', '/shared/1', '/shared/new', '/shared/1/table.csv?part=1']),
+  all(undefined, 307, ['/requests', '/requests/5', '/requests/5/table.csv', '/requests/5/import', '/checks/1', '/people', '/presentations/1', '/presentations/1/show', '/account', '/account/second', '/log', '/moves', '/moves/1', '/moves/new?request=5', '/shared', '/shared/1', '/shared/new', '/shared/1/table.csv?part=1']),
   all('gatherer', 404, ['/people', '/places', '/log', '/requests/new', '/presentations/1', '/presentations/1/show', '/checks/1', '/checks/new?request=5', '/requests/5/table.csv', '/requests/5/7', '/moves/1', '/moves/1/paper', '/moves/new?request=5', '/moves/x', '/requests/x', '/requests/99999999999', '/p/undefined', '/join/undefined']),
   all('shepherd', 404, ['/people', '/places', '/log', '/presentations/1', '/requests/new']),
   all('admin2', 404, ['/places', '/log', '/shared/1', '/shared/2', '/shared/new?from=1', '/shared/2/table.csv?part=0']),

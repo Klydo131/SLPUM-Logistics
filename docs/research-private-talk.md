@@ -72,7 +72,7 @@ That is called end-to-end encryption. It is the strongest privacy, and it has a 
 
 ## The order
 
-1. A second step when signing in. It protects the reports as well.
+1. A second step when signing in. It protects the reports as well. **Done.**
 2. The privacy impact assessment, with the data protection officer, and the new privacy page.
 3. Questions and answers beside a report and beside goods, as in [the plan](plan-goods-and-talk.md).
 4. Team rooms.

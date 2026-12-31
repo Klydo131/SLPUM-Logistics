@@ -24,7 +24,7 @@ The rule behind it: a place reaches itself and everything inside it, never sidew
 
 ## Done in 0.3
 
-Goods on the way: who is short, who can share, counted when it leaves and when it arrives. Shared pages: made from a pasted table and words, and sent from place to place ([why](research-simple.md)).
+A second step when signing in: every Admin uses it, everyone may. Goods on the way: who is short, who can share, counted when it leaves and when it arrives. Shared pages: made from a pasted table and words, and sent from place to place ([why](research-simple.md)).
 
 ## Done in 0.2
 
@@ -39,7 +39,7 @@ Accounts, places, requests, reports with checks and history, totals, what is sho
 1. **Ask the client** the questions in [needs.md](needs.md), and change the four lists.
 2. **Try it** with one mission and three churches for one real quarter, beside the old way. Count how long a report takes and how many are sent back.
 3. **Before real figures**: a Supabase project of its own, a data protection officer, a privacy review, and a second pair of eyes on security.
-4. **[Talk beside reports](plan-goods-and-talk.md), then [private talk for teams](research-private-talk.md)**. First a second step when signing in.
+4. **[Talk beside reports](plan-goods-and-talk.md), then [private talk for teams](research-private-talk.md)**. The second step when signing in is done.
 5. **Then, if the trial asks for it**: Filipino, districts, reminders.
 
 Left out on purpose until someone needs it: a general chat room, member profiles, attendance by name, payments, maps.

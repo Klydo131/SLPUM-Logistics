@@ -4,11 +4,13 @@ Found a hole? Please report it in private, with **Report a vulnerability** on th
 
 ## What is in place
 
-Permission checks beside the data, an exact match of place and role, a second person for every approval, scrypt passwords, sessions of 12 hours kept as digests, sign-in links that work once, a limit on guesses, forms accepted only from our own pages, a strict content security policy, a database that browsers cannot reach, a login for the app that reaches its own tables only, an encrypted connection that checks whom it talks to, and a history that the database refuses to change.
+Permission checks beside the data, an exact match of place and role, a second person for every approval, scrypt passwords, a second step that every Admin must use (codes of RFC 6238 that work once, ten wrong ones a day at most, the secret locked with the person's own password, backup codes), sessions of 12 hours kept as digests, sign-in links that work once, a limit on guesses, forms accepted only from our own pages, a strict content security policy, a database that browsers cannot reach, a login for the app that reaches its own tables only, an encrypted connection that checks whom it talks to, and a history that the database refuses to change.
 
 ## What is not
 
-- No second step when signing in.
+- The second step is a code that a person types. A false page that looks like ours could ask for it and use it at once. Passkeys would stop that. They are tied to the web address, so they have to wait until the final address is chosen.
+- Gatherers and Shepherds may leave the second step off. People shows who has none.
+- An Admin can give someone a new sign-in link, which also takes the second step away. So whoever asks for one has to be known, by voice or in person.
 - Guesses are counted for each username, so someone can lock a username for 15 minutes. People who are signed in stay in.
 - The app does not encrypt single figures. Backups you make have to be kept locked.
 - Whoever holds the Vercel or Supabase account, or `DATABASE_URL`, can read and change everything. The history protects against people in the app, not against them.

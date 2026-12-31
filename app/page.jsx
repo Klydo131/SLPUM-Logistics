@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { atLeast, periodName } from '../lib/rules.mjs';
+import { redirect } from 'next/navigation';
 import { me, store } from '../lib/session.js';
 import { namesOf } from './components/goods.jsx';
 import { Southern } from './components/Southern.jsx';
@@ -7,6 +8,7 @@ import { Due, Main, RoundRow, day, finished, many } from './components/parts.jsx
 
 export default async function Page() {
   const user = await me(), s = await store();
+  if (user?.unready) redirect('/account/second');
   return user ? <Home user={user} rounds={await s.rounds(user)} moves={await s.moves(user)} shares={(await s.shares(user)).filter(x => x.fresh)} today={s.today()} /> : <Front list={await s.published()} />;
 }
 

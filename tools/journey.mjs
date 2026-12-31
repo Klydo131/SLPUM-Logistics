@@ -2,6 +2,7 @@
 // Needs Playwright. It fails on any error in the page, and on any page that is wider than the screen.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { codeAt, stepAt } from '../lib/second.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const AT = process.env.AT ?? 'http://localhost:4880', out = process.argv[2], password = 'practice only password';
 const browser = await chromium.launch(), errors = [];
@@ -59,6 +60,16 @@ await Promise.all([
   (async () => { const h = await enter('admin'); await h.see('high-home'); for (const path of ['/people', '/places', '/log', '/requests', '/requests/new', '/requests/new?from=event', '/presentations', '/account']) { await h.goto(AT + path); await h.see('high' + path.replace(/\W+/g, '-')); }
     await h.goto(AT + '/people'); await h.click('text=Add someone'); await h.fill('[name=name]', 'Clerk of Cedar Church'); await h.fill('[name=username]', 'cedar'); await h.click('text=Add and make a sign-in link');
     const link = await h.inputValue('.given input'), n = await enter(null); await n.goto(link); await n.see('join'); await n.fill('[type=password]', 'four words for me'); await n.click('text=Start'); await n.waitForSelector('text=Clerk of Cedar Church'); })(),
+  // A new Admin gets nowhere without a second step, sets it up on a phone, and signs in with it.
+  (async () => { const h = await enter('admin'); await h.goto(AT + '/people'); await h.click('text=Add someone'); await h.fill('[name=name]', 'Treasurer, Union'); await h.fill('[name=username]', 'treasurer'); await h.selectOption('.new [name=role]', 'admin'); await h.click('text=Add and make a sign-in link'); const link = await h.inputValue('.given input');
+    const n = await enter(null, phone), pass = 'four words for me'; await n.goto(link); await n.fill('[type=password]', pass); await n.click('text=Start'); await n.waitForURL('**/account/second'); await n.goto(AT + '/people'); assert.match(n.url(), /account\/second/); await n.see('phone-second');
+    await n.fill('[name=password]', pass); await n.click('button:text-is("Go on")'); await n.waitForSelector('.qr'); await n.see('phone-second-qr'); await n.click('text=Type it in by hand'); const secret = (await n.textContent('.key-text')).replace(/ /g, '');
+    // What a phone would read from the picture is the same key.
+    assert.ok((await n.getAttribute('a[href^="otpauth:"]', 'href')).includes('secret=' + secret));
+    await n.fill('[name=code]', '1'); await n.click('button:text-is("Turn it on")'); await n.waitForSelector('text=This code is not right'); const first = stepAt(Date.now()); await n.fill('[name=code]', codeAt(secret, first)); await n.click('button:text-is("Turn it on")'); await n.waitForSelector('text=Keep these backup codes'); await n.see('phone-second-codes'); const backup = await n.textContent('.codes li');
+    await n.click('text=I have kept them'); await n.waitForSelector('text=How far each report is'); const out = async () => { await n.click('.me summary'); await n.click('text=Sign out'); await n.waitForSelector('text=From the local church to the union'); await n.goto(AT + '/signin'); await n.fill('form.stack [name=username]', 'treasurer'); await n.fill('form.stack [name=password]', pass); await n.click('form.stack button'); };
+    await out(); await n.waitForSelector('text=Now the second step'); await n.see('phone-second-ask'); await n.fill('[name=code]', codeAt(secret, first + 1)); await n.check('[name=remember]'); await n.click('form.stack button'); await n.waitForURL(AT + '/');
+    await out(); await n.waitForURL(AT + '/'); await n.context().clearCookies(); await n.goto(AT + '/signin'); await n.fill('form.stack [name=username]', 'treasurer'); await n.fill('form.stack [name=password]', pass); await n.click('form.stack button'); await n.fill('[name=code]', backup); await n.click('form.stack button'); await n.waitForSelector('text=You signed in with a backup code'); })(),
   (async () => { const v = await enter(null); await v.see('front'); await v.goto(AT + '/privacy'); await v.see('privacy'); await v.goto(AT + '/signin'); await v.see('signin'); })(),
   (async () => { const v = await enter(null, { ...phone, colorScheme: 'dark' }); await v.see('phone-dark-front'); await v.click('.cards a'); await v.waitForSelector('html.presenting', { state: 'attached' }); await v.click('#next'); await v.see('show-phone-dark'); })(),
   (async () => { const h = await enter('admin', { ...phone, colorScheme: 'dark' }); for (const path of ['/', '/people', '/requests', '/requests/5?figure=food_packs', '/presentations/1', '/moves', '/shared', '/shared/new', '/requests/new?from=relief']) { await h.goto(AT + path); await h.see('phone-dark' + path.replace(/\W+/g, '-')); } })(),

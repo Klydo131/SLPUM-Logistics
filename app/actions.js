@@ -3,7 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { Wrong } from '../lib/rules.mjs';
-import { address, app, demo, keep, me, practiceKey, secret, store } from '../lib/session.js';
+import { encode } from 'uqr';
+import { address, app, demo, device, keep, keepDevice, me, practiceKey, secret, store } from '../lib/session.js';
 
 // A mistake that a person can put right comes back as words beside the form.
 async function attempt(work) {
@@ -12,24 +13,27 @@ async function attempt(work) {
   catch (error) {
     if (!(error instanceof Wrong)) throw error;
     if (error.status === 409) revalidatePath('/', 'layout');
-    return { error: error.message };
+    return { error: error.message, ...(error.ask && { ask: error.ask }) };
   }
   if (typeof to === 'string') { revalidatePath('/', 'layout'); redirect(to); }
   return to;
 }
-const asMember = work => attempt(async s => {
+const asMember = (work, settingUp) => attempt(async s => {
   const user = await me();
   if (!user) throw new Wrong('You were signed out. Sign in and try again.', 401);
+  if (user.unready && !settingUp) throw new Wrong('Set up your second step first: open Your account.', 403);
   return work(s, user);
 });
 const chosen = f => ({ roundId: f.get('request'), title: f.get('title'), fields: f.getAll('fields'), places: f.has('places') });
 
 export async function signIn(_, f) {
   return attempt(async s => {
-    const username = String(f.get('username') ?? ''), key = await s.signIn(username, f.get('password'));
+    const username = String(f.get('username') ?? ''), key = await s.signIn(username, f.get('password'), { code: f.get('code'), device: await device() });
     const shared = demo && (await app()).accounts.some(a => a.username === username);
     await keep(shared ? practiceKey(username) : key);
-    return '/';
+    if (f.has('remember') && f.get('code')) await keepDevice(await s.remember(await s.user(key)));
+    // A backup code is longer than the 6 numbers of the app.
+    return String(f.get('code') ?? '').replace(/\s/g, '').length > 6 ? '/account/second?said=backup' : '/';
   });
 }
 export async function signOut() {
@@ -100,6 +104,26 @@ export async function removePerson(id) { return asMember(async (s, user) => { aw
 export async function addPlace(_, f) { return asMember(async (s, user) => { await s.addPlace(user, f.get('name'), f.get('level'), f.get('parent')); return '/places?said=saved'; }); }
 export async function changePlace(id, _, f) { return asMember(async (s, user) => { await s.changePlace(user, id, f.get('name'), f.has('closed')); return '/places?said=saved'; }); }
 export async function rename(_, f) { return asMember(async (s, user) => { await s.rename(user, f.get('name')); return '/account?said=saved'; }); }
+const alone = user => { if (user.practice) throw new Wrong('The practice accounts are shared, so they have no second step.'); };
+// The picture is drawn here, on our own server. The secret goes to nobody else.
+function picture(user, secret) {
+  const address = 'otpauth://totp/' + encodeURIComponent('SLPUM Logistics:' + user.username) + '?secret=' + secret + '&issuer=' + encodeURIComponent('SLPUM Logistics'), { data, size } = encode(address, { border: 4 });
+  return { address, size, path: data.flatMap((row, y) => row.flatMap((dark, x) => dark ? ['M' + x + ' ' + y + 'h1v1h-1z'] : [])).join('') };
+}
+export async function setSecond(_, f) {
+  return asMember(async (s, user) => {
+    alone(user);
+    const secret = f.get('secret'), password = f.get('password');
+    if (!secret) { const made = await s.startSecond(user, password); return { secret: made, picture: picture(user, made) }; }
+    let done;
+    // A wrong code keeps the same picture, so nobody has to scan again.
+    try { done = await s.setSecond(user, { password, secret, code: f.get('code'), old: f.get('old') }); }
+    catch (error) { if (error instanceof Wrong && /^[A-Z2-7]{32}$/.test(secret)) return { error: error.message, secret, picture: picture(user, secret) }; throw error; }
+    await keep(done.session);
+    return { codes: done.codes };
+  }, true);
+}
+export async function endSecond(_, f) { return asMember(async (s, user) => { alone(user); await keep(await s.endSecond(user, { password: f.get('password'), code: f.get('code') })); return '/account?said=alone'; }); }
 export async function changePassword(_, f) {
   return asMember(async (s, user) => {
     if (demo) throw new Wrong('The practice accounts are shared, so their passwords stay as they are.');

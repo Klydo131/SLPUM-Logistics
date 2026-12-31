@@ -142,3 +142,6 @@ summary { cursor: pointer; color: var(--count-ink); font-weight: 600; min-height
 
 @media print { .sheet { border: 0; padding: 0; } body { background: #fff; } .said, .tabs, .crumb, .noprint { display: none; } .top, .foot, .demo, .tools, .publish, #bar, .row { display: none; } .slide { break-inside: avoid; } }
 @media (forced-colors: active) { .bar, .fill { fill: CanvasText; } .need { fill: Highlight; } }
+
+/* The second step. The picture stays black on white, or a phone cannot read it. */
+.qr { display: block; width: min(100%, 15rem); border-radius: 10px; } .qr path { fill: #000; } .qr .paper { fill: #fff; } .key-text, .codes { font: 600 1.15rem ui-monospace, Consolas, monospace; } .codes { display: grid; gap: .5rem; margin: 1.25rem 0; }

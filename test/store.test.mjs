@@ -3,6 +3,7 @@ import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { connect, inMemory, migrations } from '../lib/db.mjs';
 import { PASSWORD, fill } from '../lib/demo.mjs';
+import { codeAt, stepAt } from '../lib/second.mjs';
 import { openStore } from '../lib/store.mjs';
 
 let now = Date.now(), db, owner, s, made, org;
@@ -191,6 +192,39 @@ test('sessions end after 12 hours', async () => { const key = await s.signIn('sh
 test('guessing a password is stopped after ten tries, and starts again after 15 minutes', async () => {
   for (let i = 0; i < 10; i++) await no(s.signIn('Nobody', 'x'), /not right/);
   await no(s.signIn('nobody', 'x'), /Too many tries/); now += 16 * 60e3; await no(s.signIn('nobody', 'x'), /not right/);
+});
+test('the second step: a password alone, an old code and a guess open nothing', async () => {
+  const { admin: a, high: h } = made, code = (secret, more = 0) => codeAt(secret, stepAt(now) + more), later = () => { now += 60e3; }, ask = e => e.ask;
+  const { link } = await s.addPerson(h, { username: 'twostep', name: 'Second Admin', role: 'admin', org: h.org_id }), key = await s.join(link, PASSWORD), user = await s.user(key), other = await s.signIn('twostep', PASSWORD);
+  assert.equal(user.second, false);
+  await no(s.startSecond(user, 'wrong password'), /not right/); const secret = await s.startSecond(user, PASSWORD);
+  await no(s.setSecond(user, { password: PASSWORD, secret, code: '000000' === code(secret) ? '111111' : '000000' }), /code is not right/); await no(s.setSecond(user, { password: PASSWORD, secret: 'short', code: '1' }), /Start again/);
+  const on = await s.setSecond(user, { password: PASSWORD, secret, code: code(secret) });
+  assert.equal(on.codes.length, 8); assert.equal(await s.user(key), undefined); assert.equal(await s.user(other), undefined); assert.ok((await s.user(on.session)).second);
+  // Nothing in the table gives the secret or the backup codes away.
+  const [row] = await db.query("SELECT * FROM slpum.users WHERE username = 'twostep'", []); assert.ok(![secret, ...on.codes].some(x => JSON.stringify(row).includes(x)));
+  await assert.rejects(s.signIn('twostep', PASSWORD), e => e.ask === 'code' && /second step/.test(e.message)); await assert.rejects(s.signIn('twostep', 'wrong password'), e => !ask(e));
+  await no(s.signIn('twostep', PASSWORD, { code: code(secret) }), /used already/); later();
+  const fine = code(secret); assert.ok(await s.signIn('twostep', PASSWORD, { code: fine.slice(0, 3) + ' ' + fine.slice(3) })); await no(s.signIn('twostep', PASSWORD, { code: fine }), /used already/); await no(s.signIn('twostep', PASSWORD, { code: code(secret, 5) }), /not right/);
+  // A backup code works once. A remembered device skips the code, not the password, and only for its own account.
+  assert.ok(await s.signIn('twostep', PASSWORD, { code: on.codes[2].toLowerCase() })); await no(s.signIn('twostep', PASSWORD, { code: on.codes[2] }), /not right/);
+  const device = await s.remember(user), strange = await s.remember(a); assert.ok(await s.signIn('twostep', PASSWORD, { device })); await no(s.signIn('twostep', 'wrong password', { device }), /not right/); await no(s.signIn('twostep', PASSWORD, { device: strange }), /second step/); assert.equal(await s.user(device), undefined);
+  now += 31 * 864e5; try { await no(s.signIn('twostep', PASSWORD, { device }), /second step/); } finally { now -= 31 * 864e5; }
+  // A new password keeps the second step and forgets the devices.
+  later(); await s.changePassword(user, PASSWORD, 'another long password'); await no(s.signIn('twostep', 'another long password', { device }), /second step/); assert.ok(await s.signIn('twostep', 'another long password', { code: code(secret) })); assert.ok(await s.signIn('twostep', 'another long password', { code: on.codes[0] }));
+  // Moving it needs the old one, and an Admin cannot turn it off.
+  const password = 'another long password', next = await s.startSecond(user, password); await no(s.setSecond(user, { password, secret: next, code: code(next) }), /old phone/); later(); await s.setSecond(user, { password, secret: next, code: code(next), old: on.codes[1] }); later();
+  await no(s.signIn('twostep', password, { code: code(secret) }), /not right/); await no(s.endSecond(user, { password, code: code(next) }), /always has/);
+  for (let i = 0; i < 9; i++) await no(s.signIn('twostep', password, { code: 'AAAA' }), /not right/); await no(s.signIn('twostep', password, { code: code(next) }), /Wait a day/);
+  // The way back in for someone who lost everything: from the server, and from an Admin.
+  assert.equal((await s.user(await s.join(await s.rescue('twostep'), PASSWORD))).second, false); assert.ok(await s.signIn('twostep', PASSWORD));
+  const back = await s.newLink(h, user.id); assert.equal((await s.user(await s.join(back.link, PASSWORD))).second, false);
+  await s.removePerson(h, user.id);
+});
+test('one code cannot open two doors at the same moment', async () => {
+  const g = made.gatherer, secret = await s.startSecond(g, PASSWORD), { codes } = await s.setSecond(g, { password: PASSWORD, secret, code: codeAt(secret, stepAt(now)) }); now += 60e3;
+  for (const code of [codeAt(secret, stepAt(now)), codes[0]]) assert.deepEqual((await Promise.allSettled([1, 2, 3].map(() => s.signIn('gatherer', PASSWORD, { code })))).map(x => x.status).sort(), ['fulfilled', 'rejected', 'rejected']);
+  await no(s.endSecond(g, { password: PASSWORD, code: '1' }), /not right/); await s.endSecond(g, { password: PASSWORD, code: codes[1] }); assert.ok(await s.signIn('gatherer', PASSWORD));
 });
 test('removing an account erases who it was and keeps the reports', async () => {
   const { id } = made.gatherer; await s.removePerson(made.admin, id);

@@ -1,10 +1,11 @@
 'use client';
-import { startTransition, useActionState, useEffect, useRef, useState } from 'react';
+import { createContext, startTransition, use, useActionState, useEffect, useRef, useState } from 'react';
 
+const Answer = createContext(null);
 // Every form. It works before its script has loaded, keeps what was typed after a mistake, and is sent once.
 export function Form({ action, children, className, once }) {
   const [state, send, busy] = useActionState(action, null), words = useRef(null);
-  useEffect(() => { if (state) words.current?.focus(); }, [state]);
+  useEffect(() => { if (state && !state.ask) words.current?.focus(); }, [state]);
   const submit = event => {
     event.preventDefault();
     if (busy) return;
@@ -12,10 +13,15 @@ export function Form({ action, children, className, once }) {
     startTransition(() => send(form));
   };
   return <form action={send} onSubmit={submit} className={className} aria-busy={busy || undefined}>
-    {state?.error && <p className="message bad" role="alert" tabIndex={-1} ref={words}>{state.error}</p>}
+    {state?.error && <p className={state.ask === 'code' ? 'message' : 'message bad'} role="alert" tabIndex={-1} ref={words}>{state.error}</p>}
     {state?.given && <section className="given" tabIndex={-1} ref={words}><h2>A sign-in link for {state.given.username}</h2><p>Give it to them yourself, in person or in a private message. It works once, for 7 days, and is shown only now.</p><input readOnly value={state.given.link} aria-label="Sign-in link" /></section>}
-    {!(once && state?.given) && children}
+    <Answer value={state}>{!(once && state?.given) && children}</Answer>
   </form>;
+}
+// Appears on the sign-in page once the password is right and the account has a second step.
+export function SecondStep() {
+  return Boolean(use(Answer)?.ask) && <><label>Code from your authenticator app<small id="code">6 numbers. No phone at hand? Write one of your backup codes.</small><input name="code" autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} maxLength={40} aria-describedby="code" autoFocus required /></label>
+    <label className="tick"><input type="checkbox" name="remember" />Do not ask for a code on this device for 30 days. Only tick this on your own phone or computer.</label></>;
 }
 
 // Saves a report while it is being filled in, one save at a time.

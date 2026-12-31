@@ -9,6 +9,7 @@ This is a description by developers. It is not legal advice.
 | Totals of each church | The reports | Kept |
 | Notes, 500 characters at most | To explain a figure | Kept, never public |
 | Accounts: a name to show, a username, place, role, a scrambled password | To know who may do what | An Admin erases it |
+| The second step: a secret and backup codes, locked with the person’s password, and which devices to remember | So that a password alone opens nothing | Until it is turned off or the account is erased. A device: 30 days |
 | Goods on the way: from where, to where, how many, and which account counted | To find what was lost | Kept, never public. The other place sees the place and not the account |
 | Shared pages: title, words, tables, who sent it and which account opened it | So that places can tell each other what they see | One year, or until it is taken back. Pages older than a year cannot be opened, and leave the database when anyone sends the next one |
 | Who sent, checked, corrected and approved | To follow a figure back | Kept. After erasing, it says “Removed account” |
