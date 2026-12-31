@@ -35,6 +35,7 @@ Accounts, places, requests, reports with checks and history, totals, what is sho
 1. **Ask the client** the questions in [needs.md](needs.md), and change the four lists.
 2. **Try it** with one mission and three churches for one real quarter, beside the old way. Count how long a report takes and how many are sent back.
 3. **Before real figures**: a Supabase project of its own, a data protection officer, a privacy review, and a second pair of eyes on security.
-4. **Then, if the trial asks for it**: Filipino, districts, a second step when signing in, reminders.
+4. **[Goods on the way, then talk beside reports](plan-goods-and-talk.md)**. Planned, not built.
+5. **Then, if the trial asks for it**: Filipino, districts, a second step when signing in, reminders.
 
-Left out on purpose until someone needs it: chat, member profiles, attendance by name, payments, maps.
+Left out on purpose until someone needs it: a general chat room, member profiles, attendance by name, payments, maps.
