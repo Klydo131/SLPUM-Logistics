@@ -41,4 +41,9 @@ assert.match(safe.headers.get('set-cookie'), /^__Host-session=[^;]+; Path=\/;.*S
 await send('/account', 'admin2', { name: 'A <script>alert(1)</script>' });
 assert.doesNotMatch(await (await get('/account', 'admin2')).text(), /<script>alert/);
 await send('/account', 'admin2', { name: 'Secretary, Union' });
+// The box under a report works without a script, keeps what people write as text, and is closed to other places.
+const report = await (await get('/requests/5', 'gatherer')).text(), at = /href="(\/requests\/5\/\d+)"/.exec(report)[1];
+await send(at, 'gatherer', { words: 'Is <script>alert(2)</script> right?' });
+const talk = await (await get(at, 'shepherd')).text();
+assert.match(talk, /Is &lt;script&gt;alert\(2\)/); assert.doesNotMatch(talk, /<script>alert/);
 console.log('Everything that must be refused was refused.');

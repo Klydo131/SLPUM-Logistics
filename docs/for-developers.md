@@ -6,6 +6,7 @@
 | `lib/share.mjs` | Shared pages: what may stand on one, who may get it, how a pasted table is read, and the sentence above a picture. |
 | `lib/second.mjs` | The second step when signing in: codes, backup codes, and the lock around them. |
 | `lib/goods.mjs` | Goods on the way: who may count, what is left to give, and the first idea of what goes where. |
+| `lib/talk.mjs` | Questions and answers: what a message can stand beside, and whose name is shown. |
 | `lib/beam.mjs` | Looking at a file, and checking two lists. Plain functions, after Open Beam. |
 | `lib/store.mjs` | Accounts, reports and every change, in SQL. Each one asks `rules.mjs` first. |
 | `lib/db.mjs` | The way to PostgreSQL: a real server, or the one inside the practice copy ([PGlite](https://pglite.dev)). |

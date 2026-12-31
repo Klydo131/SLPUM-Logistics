@@ -1,6 +1,6 @@
 # Plan: goods on the way, then talk beside reports
 
-Written on 31 December 2026. **Part 1 is built. Part 2 is not.** The reasons are in [the research](research-communication.md).
+Written on 31 December 2026. **Both parts are built.** The reasons are in [the research](research-communication.md).
 
 Both can be built and tried in the practice copy, without a real database.
 
@@ -58,6 +58,8 @@ planned  ->  sent  ->  received
 Vehicles and routes, stock lists of a warehouse, expiry dates, scanning codes, and goods that come from outside the church.
 
 ## Part 2: talk beside a report
+
+Built on 31 December 2026, with one addition: shared pages have the box too, and there each place that got the page talks with its sender alone.
 
 The owner decided: for team members only, never public. How rooms for teams and talk between two people could follow is in [private talk](research-private-talk.md).
 

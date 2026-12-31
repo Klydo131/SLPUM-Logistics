@@ -60,6 +60,7 @@ summary { cursor: pointer; color: var(--count-ink); font-weight: 600; min-height
 .message { padding: .8rem 1rem; border-radius: 10px; background: light-dark(#dcebf7, #17364f); max-width: none; font-weight: 550; } .bad { background: var(--care-well); color: light-dark(#7d2a12, #ffd0bf); }
 .note q, .trail q { display: block; quotes: none; } .trail q { color: var(--ink); }
 .trail { display: grid; gap: .8rem; border-left: 2px solid var(--line); padding-left: 1.1rem; } .trail time { color: var(--muted); font-size: .9rem; margin-left: .4rem; }
+.words { margin: .15rem 0; white-space: pre-wrap; overflow-wrap: anywhere; } .talk { margin-top: 2.5rem; }
 .asks { border-left: 4px solid var(--gold); padding: .2rem 0 .2rem 1.1rem; margin: 1.5rem 0; } .asks h2 { margin: 0 0 .5rem; } .asks li + li { margin-top: .5rem; }
 .actions { display: grid; gap: .5rem; margin-top: 1.75rem; justify-items: start; } .actions details { width: 100%; }
 .chip { display: inline-block; white-space: nowrap; padding: .15rem .65rem; border-radius: 99px; background: var(--well); font-size: .9rem; font-weight: 600; }

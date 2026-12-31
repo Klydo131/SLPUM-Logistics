@@ -78,6 +78,18 @@ export async function share(_, f) {
 export async function seeShare(id) { return asMember(async (s, user) => { await s.seeShare(user, id); }); }
 export async function takeBack(id) { return asMember(async (s, user) => { await s.takeBack(user, id); return '/shared?said=taken'; }); }
 
+export async function talk(topic, _, f) {
+  return asMember(async (s, user) => {
+    const step = f.get('step');
+    if (step === 'take') await s.takeWords(user, f.get('id'));
+    else if (step === 'remove') await s.removeWords(user, f.get('id'), f.get('why'));
+    else await s.sayAt(user, topic, f.get('words'));
+    return { list: (await s.talk(user, topic)).list, said: !step };
+  });
+}
+// An open page asks this now and then. What it shows counts as read.
+export async function news(topic) { return asMember(async (s, user) => ({ list: (await s.talk(user, topic, true)).list })); }
+
 export async function saveCheck(id, _, f) {
   return asMember(async (s, user) => {
     let items; try { items = JSON.parse(f.get('items')); } catch { throw new Wrong('Open or paste the second list first.'); }

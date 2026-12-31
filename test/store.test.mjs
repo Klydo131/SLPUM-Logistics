@@ -148,6 +148,52 @@ test('a shared page is read by those who got it, and by nobody else', async () =
   for (let i = 0; i < 18; i++) await send(); await no(send(), /20 pages/);
   now += 366 * 864e5; try { await no(s.readShare(p, up), /does not exist/); await send(); assert.equal((await db.query('SELECT count(*)::int AS n FROM slpum.shares', []))[0].n, 1); } finally { now -= 366 * 864e5; }
 });
+test('talk beside a report is read only by those who may open the report', async () => {
+  const { gatherer: g, shepherd: h, admin: a, high: top } = made, at = 'report:' + made.storm + ':' + org('Harbor Church'), words = async (u, t = at) => (await s.talk(u, t)).list.map(m => m.words);
+  const other = await s.user(await s.join((await s.addPerson(top, { username: 'cedar.clerk', name: 'Clerk of Cedar', role: 'gatherer', org: org('Cedar Church') })).link, PASSWORD));
+  assert.deepEqual((await s.talk(g, at)).readers, ['Harbor Church', 'Example Coast Mission', 'Example Union Mission']);
+  assert.equal((await words(g)).length, 2); assert.equal((await words(a)).length, 2);
+  for (const t of [at, 'move:' + made.moves[0]]) { await no(s.talk(other, t), /does not exist/); await no(s.sayAt(other, t, 'Hello'), /does not exist/); }
+  assert.equal((await s.unread(other)).length, 0);
+  for (const t of ['report:' + made.storm + ':999', 'report:999:1', 'move:999', 'share:1', 'x', '__proto__']) await no(s.talk(g, t), /does not exist/);
+  await no(s.sayAt(g, at, '   '), /Write something/); await no(s.sayAt(g, at, 'Call 0917 123 4567'), /phone number/); await no(s.sayAt(g, at, 'a'.repeat(501)), /500/);
+});
+test('what is new is told once, and by place when the other side is not in your own line', async () => {
+  const { gatherer: g, shepherd: h, admin: a } = made, at = 'report:' + made.storm + ':' + org('Harbor Church');
+  await s.sayAt(g, at, 'Thank you');
+  assert.ok((await s.unread(h)).some(x => x.topic === at && x.who === 'Clerk of Harbor Church')); await s.talk(h, at); assert.ok((await s.unread(h)).some(x => x.topic === at));
+  await s.talk(h, at, true); assert.ok(!(await s.unread(h)).some(x => x.topic === at)); assert.ok(!(await s.unread(a)).some(x => x.topic === at));
+});
+test('a message can be taken back, or removed by an Admin, and the words are then gone from the database', async () => {
+  const { gatherer: g, shepherd: h, admin: a, high: top } = made, at = 'report:' + made.storm + ':' + org('Harbor Church'), last = async () => (await s.talk(g, at)).list.at(-1);
+  await s.sayAt(g, at, 'Sent by mistake'); const mine = (await last()).id, row = async id => (await db.query('SELECT body, taken FROM slpum.talk WHERE id = $1', [id]))[0];
+  await no(s.takeWords(h, mine), /cannot do/); await no(s.removeWords(h, mine, 'Because'), /cannot do/); await no(s.removeWords(g, mine, 'Because'), /cannot do/);
+  await s.takeWords(g, mine); assert.deepEqual(await row(mine), { body: '', taken: 'writer' }); await no(s.takeWords(g, mine), /does not exist/);
+  await s.sayAt(g, at, 'Something unkind'); const second = (await last()).id;
+  await no(s.removeWords(a, second, ''), /Write a reason/); assert.ok((await s.talk(a, at)).list.at(-1).mayRemove); await s.removeWords(a, second, 'Not kind');
+  assert.deepEqual(await row(second), { body: '', taken: 'admin' }); assert.ok((await s.log(top)).some(l => l.what === 'Removed a message: Not kind'));
+});
+test('each place that got a shared page talks with the sender alone', async () => {
+  const { gatherer: g, shepherd: h, admin: a } = made, send = (u, to) => s.share(u, { title: 'A page to talk about', parts: [{ kind: 'words', text: 'Hello' }], to, sure: true });
+  now += 2 * 3600e3;
+  const page = await send(h, [org('Harbor Church'), org('Pier Church')]), up = await send(g, [g.org_id]), harbor = 'share:' + page + ':' + org('Harbor Church'), pier = 'share:' + page + ':' + org('Pier Church');
+  await s.sayAt(g, harbor, 'Which day was the busiest?');
+  assert.deepEqual((await s.threads(h, page)).map(t => t.place), ['Harbor Church']); assert.deepEqual((await s.threads(g, page)).map(t => t.topic), [harbor]);
+  await no(s.talk(g, pier), /does not exist/); await no(s.sayAt(g, pier, 'Hello'), /does not exist/); await no(s.talk(a, harbor), /does not exist/);
+  await no(s.talk(h, 'share:' + page + ':' + org('Cedar Church')), /does not exist/);
+  await s.sayAt(h, harbor, 'Wednesday'); assert.ok((await s.unread(g)).some(x => x.topic === harbor));
+  await s.sayAt(g, 'share:' + up + ':' + g.org_id, 'For my own place');
+  await s.takeBack(h, page); assert.equal((await db.query("SELECT count(*)::int AS n FROM slpum.talk WHERE topic LIKE $1", ['share:' + page + ':%']))[0].n, 0); await no(s.talk(g, harbor), /does not exist/);
+});
+test('nobody floods a page, and old talk is erased', async () => {
+  const { high: top } = made, at = 'move:' + made.moves[1], then = now;
+  now += 11 * 60e3; for (let i = 0; i < 10; i++) await s.sayAt(top, at, 'Message ' + i); await no(s.sayAt(top, at, 'One more'), /Wait a little/);
+  now += 11 * 60e3; await s.sayAt(top, at, 'Later');
+  try {
+    now = then + 800 * 864e5; assert.equal((await s.talk(top, at)).list.length, 0); assert.equal((await s.unread(made.admin)).length, 0);
+    await no(s.sayAt(top, at, 'Too late'), /more than a year old/);
+  } finally { now = then; }
+});
 test('the totals for a page name no church and hold no money', async () => {
   const { admin: a, high: h, shepherd: p } = made, id = await s.ask(a, { title: 'Repairs', level: 'church', fields: [['Chairs', 'things'], ['Repair cost', 'money']], period: '2026', due: '2027-01-01' }), values = { chairs: 7, repair_cost: 900 };
   for (const [i, [user, step]] of [[p, 'submit'], [a, 'validate'], [h, 'approve']].entries()) await s.act(user, id, org('Pier Church'), step, { version: i, ...values });
