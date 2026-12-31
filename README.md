@@ -106,7 +106,7 @@ DATABASE_URL="the session pooler address" ORIGIN="https://your-address" npm run 
 
 ## For developers
 
-[Next.js](https://nextjs.org), React and PostgreSQL, in plain JavaScript. Start with [how it is built](docs/for-developers.md). See also [what SLPUM needs](docs/needs.md), [the plan](docs/plan.md), [CONTRIBUTING](CONTRIBUTING.md) [SECURITY](SECURITY.md) and the [code of conduct](CODE_OF_CONDUCT.md).
+[Next.js](https://nextjs.org), React and PostgreSQL, in plain JavaScript. Start with [how it is built](docs/for-developers.md). See also [what SLPUM needs](docs/needs.md), [research on communication](docs/research-communication.md), [the plan](docs/plan.md), [CONTRIBUTING](CONTRIBUTING.md) [SECURITY](SECURITY.md) and the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
