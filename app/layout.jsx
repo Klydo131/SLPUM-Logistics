@@ -28,6 +28,6 @@ export default async function Layout({ children }) {
       {user && <details className="me"><summary>{user.name}</summary><div><p><strong>{ROLES[user.role].name}</strong><br />{user.place}</p><Link href="/account">Your account</Link>{atLeast(user, 'high') && <Link href="/log">Activity</Link>}<Link href="/privacy">Privacy</Link><form action={signOut}><button className="plain">Sign out</button></form></div></details>}
     </header>
     {closed ? <main id="main" className="narrow"><h1>{closed}</h1></main> : <><Said />{children}</>}
-    <footer className="foot">Free software under the AGPL-3.0. <a href={process.env.SOURCE_URL ?? 'https://github.com/Klydo131/SLPUM-Logistics'}>Source code</a></footer>
+    <footer className="foot">Not an official product of the Seventh-day Adventist Church. Free software under the AGPL-3.0. <a href={process.env.SOURCE_URL ?? 'https://github.com/Klydo131/SLPUM-Logistics'}>Source code</a></footer>
   </body></html>;
 }

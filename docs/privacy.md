@@ -15,7 +15,7 @@ This is a description by developers. It is not legal advice.
 | Messages beside a report, goods or a shared page: the words, which account wrote them, and how far each account has read | To ask and answer where the figure is | One year after the report was due, or after the page was sent. Then nobody can read them, and they leave the database when anyone writes the next one. Words taken back or removed go at once. A backup of the host can hold them longer |
 | Who sent, checked, corrected and approved | To follow a figure back | Kept. After erasing, it says “Removed account” |
 
-When someone signs in, tries are counted by username and network address for 15 minutes, in scrambled form, to stop password guessing. No email addresses, phone numbers, locations or trackers. Vercel runs the app and Supabase keeps the database, so both companies process what is in the table above, and see the address a visitor connects from. The practice copy keeps nothing.
+When someone signs in, tries are counted by username and network address for 15 minutes, and tries at a code by account for a day, in scrambled form, to stop guessing. No email addresses, phone numbers, locations or trackers. Vercel runs the app and Supabase keeps the database, so both companies process what is in the table above, and see the address a visitor connects from. The practice copy keeps nothing.
 
 ## How it keeps to that
 
@@ -40,7 +40,7 @@ Relief needs and equipment can be sensitive without being personal. Leave out th
 The Data Privacy Act of 2012 (Republic Act 10173) treats religious affiliation as sensitive. Accounts are personal information, because they tie a person to a church. So the organization that runs this should:
 
 1. Name a data protection officer, and set `PRIVACY_CONTACT`.
-2. Ask that officer or a lawyer whether it has to register with the National Privacy Commission, and on what ground it keeps the accounts.
+2. Ask that officer or a lawyer whether it has to register with the National Privacy Commission, and on what ground under Section 13 of the Act it keeps the accounts, such as each person’s consent. Settle this before the first real account.
 3. Decide whether data may be kept outside the Philippines. The database set up for testing is in Singapore. Supabase has no region in the Philippines. Agree on data processing terms with both companies: the organization stays responsible for what they do with it.
 4. Write down who may open the Vercel and Supabase accounts, how long reports are kept, and where backups go. Both accounts need a second step when signing in.
 5. Plan for a leak. NPC Circular 16-03 gives 72 hours to report certain ones.
