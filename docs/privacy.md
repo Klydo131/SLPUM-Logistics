@@ -41,6 +41,6 @@ The Data Privacy Act of 2012 (Republic Act 10173) treats religious affiliation a
 
 1. Name a data protection officer, and set `PRIVACY_CONTACT`.
 2. Ask that officer or a lawyer whether it has to register with the National Privacy Commission, and on what ground it keeps the accounts.
-3. Decide whether data may be kept outside the Philippines. The first test copy is in Seoul, South Korea. Supabase has no region in the Philippines. Agree on data processing terms with both companies: the organization stays responsible for what they do with it.
+3. Decide whether data may be kept outside the Philippines. The database set up for testing is in Singapore. Supabase has no region in the Philippines. Agree on data processing terms with both companies: the organization stays responsible for what they do with it.
 4. Write down who may open the Vercel and Supabase accounts, how long reports are kept, and where backups go. Both accounts need a second step when signing in.
 5. Plan for a leak. NPC Circular 16-03 gives 72 hours to report certain ones.

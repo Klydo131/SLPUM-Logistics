@@ -75,6 +75,8 @@ Any PostgreSQL works, and any host for Next.js. Nothing in the code belongs to S
    DATABASE_URL="the session pooler address" ORIGIN="https://your-address" npm run setup
    ```
 
+   No terminal? Once the tables are there, run [tools/first-link.sql](tools/first-link.sql) in Supabase's **SQL Editor** instead.
+
 4. In Supabase's **SQL Editor**, give the app's own login a long password of letters and numbers:
 
    ```sql

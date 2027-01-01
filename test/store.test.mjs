@@ -1,6 +1,7 @@
 // The store on PostgreSQL. Without TEST_DATABASE_URL it runs inside this program. With it, on a real server, in a database that may be emptied.
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { connect, inMemory, migrations } from '../lib/db.mjs';
 import { PASSWORD, fill } from '../lib/demo.mjs';
 import { codeAt, stepAt } from '../lib/second.mjs';
@@ -333,3 +334,19 @@ test('names hold no phone number or email address, and a zero byte is no crash',
   await s.rename(me, 'Practice\0 Gatherer');
   assert.equal((await inn('owner.two')).name, 'Practice Gatherer');
 });
+
+test('the SQL for a first link, pasted by the owner, gives one that works once and only before anyone joined', async () => {
+  const sql = readFileSync(new URL('../tools/first-link.sql', import.meta.url), 'utf8');
+  now = Date.now(); // the database counts the days by its own clock
+  await asOwner(async o => {
+    const ask = () => o.query(sql, []);
+    assert.deepEqual(await ask(), [], 'an account that is in use gets no new link this way');
+    await o.query("UPDATE slpum.users SET state = 'invited', password = NULL, second = NULL WHERE username = 'admin'", []);
+    const [{ open_this_link }] = await ask();
+    const token = open_this_link.split('/join/')[1];
+    assert.equal((await s.invited(token)).username, 'admin');
+    await s.join(token, PASSWORD);
+    assert.equal(await s.invited(token), undefined);
+  });
+});
+
