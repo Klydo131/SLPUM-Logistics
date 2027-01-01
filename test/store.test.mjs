@@ -347,6 +347,16 @@ test('a pasted column adds every place, or none of them', async () => {
   await no(s.addPlace(high, Array.from({ length: 501 }, (_, i) => 'Church ' + i).join('\n'), 'church', mission), /500/);
   assert.equal(await count(), before + 3, 'nothing was half added');
 });
+test('a place sees how many of its own reports it sent on time', async () => {
+  const back = Date.now(), fresh = await inMemory(); for (const sql of migrations()) await fresh.exec(sql);
+  let past = null; const t = openStore(fresh, () => past ?? back), { accounts } = await fill(t, x => { past = x; });
+  const of = async username => t.onTime(await t.user(await t.signIn(username, accounts[0].password)));
+  assert.deepEqual(await of('gatherer'), { of: 3, on: 3 }, 'three past quarters, all before their day');
+  assert.deepEqual(await of('shepherd'), { of: 0, on: 0 }, 'a mission that was asked for nothing has no record');
+  await fresh.query("UPDATE slpum.rounds SET due = '2000-01-01' WHERE period LIKE '% Q2'", []);
+  assert.deepEqual(await of('gatherer'), { of: 3, on: 2 });
+  await fresh.close();
+});
 test('the SQL for a first link, pasted by the owner, gives one that works once and only before anyone joined', async () => {
   const sql = readFileSync(new URL('../tools/first-link.sql', import.meta.url), 'utf8');
   now = Date.now(); // the database counts the days by its own clock
