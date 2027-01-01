@@ -335,6 +335,18 @@ test('names hold no phone number or email address, and a zero byte is no crash',
   assert.equal((await inn('owner.two')).name, 'Practice Gatherer');
 });
 
+test('a pasted column adds every place, or none of them', async () => {
+  const high = await s.user(await s.signIn('admin', PASSWORD)), mission = org('Example Coast Mission'), count = async () => (await s.orgs()).size, before = await count();
+  assert.equal(await s.addPlace(high, 'North Church\r\n\n  South Church  \nEast Church\n', 'church', mission), 3);
+  assert.equal(await count(), before + 3);
+  await no(s.addPlace(high, 'West Church\nharbor church', 'church', mission), /already exists: harbor church/);
+  await no(s.addPlace(high, 'West Church\nWest Church', 'church', mission), /already exists/);
+  await no(s.addPlace(high, 'West Church\tHill Church', 'church', mission), /one column/);
+  await no(s.addPlace(high, 'West Church\n=1+1', 'church', mission), /start with a letter/);
+  await no(s.addPlace(high, ' \n ', 'church', mission), /is empty/);
+  await no(s.addPlace(high, Array.from({ length: 501 }, (_, i) => 'Church ' + i).join('\n'), 'church', mission), /500/);
+  assert.equal(await count(), before + 3, 'nothing was half added');
+});
 test('the SQL for a first link, pasted by the owner, gives one that works once and only before anyone joined', async () => {
   const sql = readFileSync(new URL('../tools/first-link.sql', import.meta.url), 'utf8');
   now = Date.now(); // the database counts the days by its own clock
